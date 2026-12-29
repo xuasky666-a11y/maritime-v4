@@ -12,5 +12,9 @@ const walk=dir=>{
 }
 walk('public')
 files.sort((a,b)=>b[1].length-a[1].length)
-for(const [full,rel] of files)page=page.replaceAll('@'+rel,()=>'data:'+mime(rel)+';base64,'+read(full).toString('base64'))
+for(const [full,rel] of files){
+ const data=()=>'data:'+mime(rel)+';base64,'+read(full).toString('base64')
+ page=page.replaceAll('@'+rel,data)
+ if(/\.(png|jpe?g|webp|gif)$/i.test(rel))page=page.replaceAll('./'+rel,data)
+}
 writeFileSync('航海技术专业群-V4.html',page)

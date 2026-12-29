@@ -4,12 +4,12 @@ import {ArrowUpRight,ArrowRight,ArrowUp,ChevronRight,ChevronLeft,ChevronsDown,Sp
 import {majors,sim} from './data'
 import {courses,profiles,jobs,cruiseLibrary} from './content'
 import {labs,baseReport} from './labs'
-import {experimentUrls} from './embed'
+import {experimentUrls,embedPages,embedImage} from './embed'
 import {useRollNumber} from './useRollNumber'
-import {featuredCourses,courseIntro,courseHours,courseCredits,aiAgents,hotTags,overviewMarkers,routePositions,lightGraphDoc} from './home-v4'
+import {featuredCourses,courseIntro,courseHours,courseCredits,aiAgents,hotTags,overviewMarkers,routePositions} from './home-v4'
 
-const nav=['首页','专业知识图谱','专业建设','课程建设','岗位学习路径','虚拟仿真','图谱与地图']
-const navTargets=['s0','sKg','s2','s3','s4','s5','sEmbed']
+const nav=['首页','专业群概况','专业建设','课程建设','岗位学习路径','虚拟仿真','图谱与地图']
+const navTargets=['s0','s1','s2','s3','s4','s5','sEmbed']
 const active=ref(0),menu=ref(false),solid=ref(false),idx=ref(0),metric=ref(0),tab=ref(0),stats=ref()
 const m=computed(()=>majors[idx.value]),nums=useRollNumber(stats,[4,8,24,17],900)
 const labels=['群内专业','共享安全课程','岗位课程','仿真覆盖课程'],units=['个','门','项','门']
@@ -39,7 +39,9 @@ function spy(){
  solid.value=scrollY>40
  let curId='s0'
  document.querySelectorAll('.v4-main > section').forEach(sec=>{if(sec.getBoundingClientRect().top<=Math.max(innerHeight*0.35,180))curId=sec.id})
- active.value=navTargets.includes(curId)?navTargets.indexOf(curId):-1
+ if(curId==='sKg'||curId==='sAi'){active.value=6;return}
+ const i=navTargets.indexOf(curId)
+ if(i>=0)active.value=i
 }
 onMounted(()=>{spy();window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(spy)}},{passive:true})})
 
@@ -96,7 +98,9 @@ const kgLayers=[
 ]
 function tagStyle(t){return {left:(t.x-20)+'px',top:(t.y-73)+'px',width:t.w+'px',height:t.h+'px',opacity:t.op??1,padding:'0 '+t.px+'px',gap:t.gap+'px'}}
 
-const embedDoc=computed(()=>lightGraphDoc(0))
+const embedTab=ref(0),visitedEmbeds=ref([0])
+const currentEmbed=computed(()=>embedPages[embedTab.value]||null)
+function chooseEmbed(i){if(!visitedEmbeds.value.includes(i))visitedEmbeds.value=[...visitedEmbeds.value,i];embedTab.value=i}
 const labIdx=ref(0),labExpand=ref(false)
 const labDetail=computed(()=>labs[labIdx.value])
 const labSummaries=[
@@ -253,17 +257,6 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
   </div>
  </section>
 
- <!-- M04 内嵌网页模块 -->
- <section id="sEmbed" class="v4-sec em-sec">
-  <div class="sec-inner">
-   <div class="sec-head">
-    <div class="sec-mark"><img class="sec-bi" :src="asset('@design/brand-icon.svg')" alt=""><div class="sec-en">CLUSTER OVERVIEW</div><h2>内嵌网页模块</h2></div>
-    <button class="sec-more" @click="open('浅色版图谱预览')">查看更多<ChevronRight :size="16"/></button>
-   </div>
-   <div class="em-box"><iframe :srcdoc="embedDoc" title="浅色版图谱模式" class="em-iframe" sandbox="allow-scripts"></iframe></div>
-  </div>
- </section>
-
  <!-- M05 课程体系 -->
  <section id="s3" class="v4-sec cs-sec">
   <div class="sec-inner">
@@ -357,6 +350,26 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
       <a class="vb-go" :href="experimentUrlFor(labDetail)" :target="hasExt(labDetail)?'_blank':undefined"><img :src="asset('@design/ai-spark.svg')" alt=""><span>前往探索</span></a>
      </div>
     </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- 内嵌网页模块（嵌入原型站的真实岗位/学习/课程地图与专业群图谱） -->
+ <section id="sEmbed" class="v4-sec em-sec">
+  <div class="sec-inner">
+   <div class="sec-head">
+    <div class="sec-mark"><img class="sec-bi" :src="asset('@design/brand-icon.svg')" alt=""><div class="sec-en">CLUSTER OVERVIEW</div><h2>内嵌网页模块</h2></div>
+    <button class="sec-more" @click="open('内嵌网页预览')">查看更多<ChevronRight :size="16"/></button>
+   </div>
+   <div class="em-box">
+    <img v-if="embedImage" class="em-demo-img" :src="embedImage" alt="内嵌网页演示图">
+    <template v-else>
+     <div class="em-bar">
+      <div class="em-tabs"><button v-for="(p,i) in embedPages" :key="p.id" :class="{on:embedTab===i}" @click="chooseEmbed(i)">{{p.title}}</button></div>
+      <a v-if="currentEmbed" class="em-ext" :href="currentEmbed.src" target="_blank" rel="noopener">在新窗口打开<ArrowUpRight :size="15"/></a>
+     </div>
+     <div class="em-stage"><template v-for="(p,i) in embedPages" :key="p.id"><iframe v-if="visitedEmbeds.includes(i)" v-show="embedTab===i" :src="p.src" :title="p.title" class="em-live-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></template></div>
+    </template>
    </div>
   </div>
  </section>
@@ -470,7 +483,7 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
   <p v-else class="empty">没有找到匹配课程</p>
   <div class="pager" v-if="pages>1"><button @click="page--" :disabled="!page">‹</button><button v-for="i in pages" :key="i" @click="page=i-1" :class="{chosen:page===i-1}">{{i}}</button><button @click="page++" :disabled="page===pages-1">›</button></div>
  </div>
- <iframe v-else-if="mode==='浅色版图谱预览'" class="productPreview" title="浅色版图谱模式预览" :srcdoc="embedDoc" sandbox="allow-scripts"></iframe>
+ <div v-else-if="mode==='内嵌网页预览'" class="embed-preview-blank"><img v-if="embedImage" :src="embedImage" alt="内嵌网页演示图"><iframe v-else-if="currentEmbed" :key="'dlg-'+currentEmbed.id" :src="currentEmbed.src" :title="currentEmbed.title+'预览'" style="width:100%;height:70vh;border:0;display:block" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></div>
  <img v-else-if="mode==='知识图谱大图预览'" :src="asset('@design/kg-main.png')" style="width:100%;display:block" alt="知识图谱大图">
  <div v-else-if="mode==='岗位路径总览'" class="jobsOverview">
   <div v-for="(p,i) in majors" :key="p.name" class="jo-group"><h4>{{p.name}}</h4><div class="jo-grid"><button v-for="j in jobs.filter(j=>j.major===i)" :key="j.title" @click="openJobFromList(j)"><b>{{j.title}}</b><small>{{j.summary}}</small></button></div></div>

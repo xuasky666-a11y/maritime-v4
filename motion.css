@@ -1,0 +1,129 @@
+/* 悬停与交互动效（遵循 motion-web 令牌：transform/opacity GPU 合成，ease-out-expo 曲线，不改动静态几何） */
+.v4-main,.v4-header,.v4-footer,.inside{
+ --ease-out-expo:cubic-bezier(0.16,1,0.3,1);
+ --ease-spring:linear(0, 0.32 8%, 0.79 20%, 1.03 30%, 1.01 46%, 1);
+}
+
+/* 1. 卡片悬停位移与阴影 */
+.cs-card{transition:transform 320ms var(--ease-out-expo),box-shadow 320ms ease;will-change:transform}
+.cs-card:hover{transform:translateY(-8px);box-shadow:0 18px 36px rgba(10,70,150,0.14)}
+.cs-cover img{transition:transform 400ms var(--ease-out-expo)}
+.cs-card:hover .cs-cover img{transform:scale(1.06)}
+
+.ai-card{transition:transform 320ms var(--ease-out-expo),box-shadow 320ms ease;will-change:transform}
+.ai-card:hover{transform:translateY(-6px);box-shadow:0 18px 38px rgba(10,70,150,0.1)}
+.ai-ico img{transition:transform 300ms var(--ease-out-expo)}
+.ai-card:hover .ai-ico img{transform:scale(1.06)}
+
+.pb-lk{transition:transform 280ms var(--ease-out-expo),box-shadow 280ms ease,background 280ms ease;will-change:transform}
+.pb-lk:hover{transform:translateY(-4px);background:rgba(255,255,255,0.98);box-shadow:0 10px 24px rgba(10,90,200,0.1)}
+.pb-lkt svg{transition:transform 220ms var(--ease-out-expo),color 200ms ease}
+.pb-lk:hover .pb-lkt svg{transform:translateX(3px);color:#0075fa}
+
+.ov-info{transition:box-shadow 300ms ease}
+.ov-info:hover{box-shadow:0 16px 40px rgba(10,54,112,0.1)}
+
+.courseLibDialog .courseCard{transition:transform 280ms var(--ease-out-expo),box-shadow 280ms ease,border-color 220ms ease}
+.courseLibDialog .courseCard:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(20,80,160,0.12)}
+
+.kg-card-hover,.kg-left,.kg-structure,.kg-hot{transition:box-shadow 280ms ease}
+.kg-left:hover,.kg-structure:hover,.kg-hot:hover{box-shadow:0 12px 30px rgba(15,80,160,0.08)}
+
+/* 2. 按钮悬停流光扫过（sweep） */
+@keyframes btnShine{
+ 0%{transform:translateX(-180%) skewX(-24deg);opacity:0}
+ 12%{opacity:1}
+ 88%{opacity:1}
+ 100%{transform:translateX(420%) skewX(-24deg);opacity:0}
+}
+.ha-send,.sec-more,.pb-tabs button,.hero-hints button,.cp-plan-btn,.cp-citem,.inside .blue{position:relative;overflow:hidden}
+.ov-pin-tag,.vb-go{overflow:hidden}
+.ha-send:after,.sec-more:after,.pb-tabs button:after,.hero-hints button:after,.vb-go:after,.cp-plan-btn:after,.ov-pin-tag:after,.cp-citem:after,.inside .blue:after{
+ content:'';position:absolute;top:-10%;left:0;width:42%;height:120%;pointer-events:none;opacity:0;
+ background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,0.55),rgba(255,255,255,0));
+ transform:translateX(-180%) skewX(-24deg);border-radius:0;bottom:auto;z-index:2
+}
+.ha-send:hover:after,.vb-go:hover:after,.pb-tabs button.on:hover:after,.hero-hints button:hover:after,.ov-pin-tag.chosen:hover:after,.inside .blue:hover:after{animation:btnShine 720ms var(--ease-out-expo) forwards}
+.sec-more:after,.pb-tabs button:not(.on):after,.cp-plan-btn:after,.ov-pin-tag:not(.chosen):after,.cp-citem:after{
+ background:linear-gradient(90deg,rgba(40,140,255,0),rgba(40,140,255,0.22),rgba(40,140,255,0))
+}
+.sec-more:hover:after,.pb-tabs button:not(.on):hover:after,.cp-plan-btn:hover:after,.ov-pin-tag:not(.chosen):hover:after,.cp-citem:hover:after{animation:btnShine 720ms var(--ease-out-expo) forwards}
+
+/* 3. 按钮、标签与小控件悬停反馈 */
+.vh-nav button{transition:background-color 180ms ease,color 180ms ease,transform 200ms var(--ease-spring)}
+.vh-nav button:not(.on):hover{transform:translateY(-1px);background:rgba(255,255,255,0.12);color:#fff}
+.vh-nav button:active,.ha-tabs button:active,.pb-tabs button:active,.sec-more:active{transform:scale(0.97)}
+
+.ha-send,.sec-more,.cp-plan-btn{transition:transform 200ms var(--ease-spring),background-color 180ms ease,color 180ms ease}
+.ha-send:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,105,255,0.35)}
+.sec-more:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,100,220,0.14)}
+.sec-more.dark:hover{background:rgba(255,255,255,0.2);box-shadow:0 8px 20px rgba(0,0,0,0.2)}
+.cp-plan-btn:hover{transform:translateY(-2px);border-color:#99bcf0}
+
+.ha-tabs button{transition:transform 200ms var(--ease-spring),background-color 180ms ease,color 180ms ease}
+.ha-tabs button:hover{transform:translateY(-2px)}
+
+.hero-hints button{transition:transform 200ms var(--ease-spring),background-color 180ms ease,border-color 180ms ease}
+.hero-hints button:hover{transform:translateY(-2px);background-color:rgba(0,123,239,0.65)}
+.hero-renew{overflow:visible}
+.hero-renew svg{transition:transform 360ms var(--ease-out-expo)}
+.hero-renew:hover svg{transform:rotate(120deg)}
+
+.ov-pin-tag{transition:transform 200ms var(--ease-spring),background-color 200ms ease,color 200ms ease}
+.ov-pin-tag:not(.chosen):hover{transform:translateY(-2px);background:#f0f8ff}
+.ov-dot{transition:transform 200ms var(--ease-spring)}
+.ov-ship .ov-dot:hover{transform:scale(1.2)}
+
+.ov-link svg{transition:transform 200ms var(--ease-out-expo)}
+.ov-link:hover svg{transform:translateX(4px)}
+.ov-arrows button{transition:background-color 180ms ease,transform 200ms var(--ease-spring)}
+.ov-arrows button:first-child:hover{background:#eaf4ff;transform:translateX(-2px)}
+.ov-arrows button:last-child:hover{background:#eaf4ff;transform:translateX(2px)}
+
+.ov-found span{transition:transform 220ms var(--ease-out-expo)}
+.ov-found span:hover{transform:translateY(-2px)}
+
+.pb-ptabs button{transition:color 180ms ease}
+.pb-ptabs button:hover{color:#0064ec}
+.pb-lk,.pb-feats span{position:relative}
+.pb-feats span{transition:background-color 180ms ease,transform 200ms var(--ease-spring)}
+.pb-feats span:hover{background:#e4f1ff;transform:translateY(-2px)}
+
+.cp-opts button{transition:background-color 160ms ease,color 160ms ease}
+.cp-opts button:not(.on):hover{background:#f0f7ff;color:#0064df}
+.cp-station i{transition:transform 220ms var(--ease-out-expo),background-color 180ms ease}
+.cp-station:hover i{transform:scale(1.12)}
+.cp-citem{transition:transform 240ms var(--ease-out-expo),background-color 180ms ease}
+.cp-citem:hover{transform:translateX(4px);background:#e8f3ff}
+.cp-citem>svg{transition:transform 220ms var(--ease-out-expo),color 180ms ease}
+.cp-citem:hover>svg{transform:translateX(3px);color:#0064ec}
+
+.vt-hover,.vb-tabs button{transition:background-color 180ms ease,transform 240ms var(--ease-out-expo)}
+.vb-tabs button:hover{background:rgba(8,52,96,0.58);transform:translateX(3px)}
+.vb-core-r button span{transition:color 180ms ease}
+.kg-tag{transition:transform 240ms var(--ease-out-expo),filter 180ms ease}
+.kg-tag:hover{transform:scale(1.06);filter:brightness(0.98)}
+
+.hs-item{transition:transform 240ms var(--ease-out-expo)}
+.hs-icon{transition:transform 240ms var(--ease-out-expo)}
+.hs-item:hover .hs-icon{transform:scale(1.08)}
+.hs-circle{transition:transform 220ms var(--ease-spring),background-color 180ms ease}
+.hs-item:hover .hs-circle{transform:scale(1.1);background:#1a6bb0}
+.hero-explore{transition:transform 240ms var(--ease-spring),box-shadow 240ms ease}
+.hero-explore:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,40,100,0.45)}
+
+.vh-plat-hover,.ft-plat{transition:transform 200ms var(--ease-out-expo)}
+.ft-plat:hover{transform:translateY(-2px)}
+
+/* 4. 环境微动效（ambient，静态截图时可关闭） */
+@keyframes botFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hero-botbox img{animation:botFloat 3.8s ease-in-out infinite}
+@keyframes plusPulse{0%{box-shadow:0 0 0 0 rgba(17,199,255,0.55)}100%{box-shadow:0 0 0 14px rgba(17,199,255,0)}}
+.he-plus{animation:plusPulse 2.4s ease-out infinite}
+
+/* 5. 无障碍降级：系统开启减少动态效果时关闭全部动画与过渡 */
+@media(prefers-reduced-motion:reduce){
+ .v4-main *,.v4-header *,.v4-footer *,.inside *,.hero-botbox img,.he-plus{animation:none!important;transition:none!important}
+}
+.em-tabs button{transition:background .2s,color .2s,transform 200ms var(--ease-spring)}
+.em-tabs button:hover{transform:translateY(-2px)}
