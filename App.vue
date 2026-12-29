@@ -136,7 +136,6 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
 
 <template>
 <header v-show="!lab" class="v4-header" :class="{solid:solid||menu}">
- <i class="vh-topline"></i>
  <a class="vh-logo" href="#s0" @click.prevent="goSection('s0')"><img :src="solid ? asset('@design/logo-dark-lg.png') : asset('@design/logo-white.png')" alt="浙江国际海运职业技术学院"></a>
  <nav class="vh-nav" :class="{show:menu}"><button v-for="(v,i) in nav" :key="v" :class="{on:active===i}" @click="goNav(i)">{{v}}</button></nav>
  <div class="vh-user" @click.stop="userMenu=!userMenu">
@@ -156,7 +155,7 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
   <div class="hero-frost"></div>
   <div class="hero-inner">
    <div class="hero-left">
-    <div class="hero-honor"><i></i><span>浙江省高水平专业群</span><i></i></div>
+    <div class="hero-honor"><img class="hn-wl" :src="asset('@design/honor-wing-left.png')" alt=""><span>浙江省高水平专业群</span><img class="hn-wr" :src="asset('@design/honor-wing-right.png')" alt=""></div>
     <h1>航海技术专业群</h1>
     <div class="hero-sub">Zhejiang International Maritime College<br>MARITIME TECHNOLOGY CLUSTER</div>
     <div class="hero-hello">

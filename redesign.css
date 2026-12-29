@@ -12,7 +12,8 @@ html,body{margin:0;padding:0}
 .sec-en.light{color:#8fe6ff}
 .sec-mark h2{margin:6px 0 0;font:400 44px/52.8px var(--font-jbt);letter-spacing:1px;color:#092751;height:53px;white-space:nowrap}
 .sec-mark h2.light{color:#fff}
-.sec-more{display:flex;align-items:center;justify-content:center;gap:6px;height:49px;padding:12px 16px 12px 20px;border-radius:48px;background:#fff;border:1.4px solid #99bcf0;font:500 18px/25.2px var(--font-aph);color:#264774;white-space:nowrap;flex:none;text-decoration:none}
+.sec-more{display:flex;align-items:center;justify-content:center;gap:6px;height:49px;padding:12px 16px 12px 20px;border-radius:48px;background:#fff;border:1.4px solid #e1ebfa;font:500 18px/25.2px var(--font-aph);color:#375e99;white-space:nowrap;flex:none;text-decoration:none}
+.sec-more svg:last-child{opacity:0.7}
 .sec-more .sm-lead{margin-right:2px}
 .sec-more.dark{background:rgba(255,255,255,0.1);border-color:rgba(153,188,240,0.3);color:#fff}
 
@@ -42,9 +43,11 @@ html,body{margin:0;padding:0}
 .hero-frost{position:absolute;left:0;top:0;width:600px;height:980px;backdrop-filter:blur(40px);background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0.01));pointer-events:none;z-index:1}
 .hero-inner{position:relative;width:1600px;height:980px;margin:0 auto;z-index:2}
 .hero-left{position:absolute;left:0;top:160px;width:658px;height:574px}
-.hero-honor{display:flex;align-items:center;gap:20px;height:29px}
-.hero-honor i{display:block;width:48px;height:8px;border-radius:50px;background:linear-gradient(90deg,rgba(143,230,255,0.15),#8fe6ff)}
-.hero-honor span{font:500 24px/28.8px var(--font-aph);letter-spacing:1px;color:#fff;white-space:nowrap}
+.hero-honor{position:relative;height:29px;width:440px}
+.hero-honor img{position:absolute;top:1.5px;width:15.5px;height:26px;display:block;object-fit:contain}
+.hero-honor .hn-wl{left:0}
+.hero-honor .hn-wr{left:252.5px}
+.hero-honor span{position:absolute;left:23.5px;top:0;font:500 24px/28.8px var(--font-aph);letter-spacing:1px;color:#fff;white-space:nowrap;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .hero-left h1{display:block;width:max-content;height:104px;margin:20px 0 0;padding:0;font:700 74px/103.6px var(--font-sht);letter-spacing:8.88px;color:#fff;text-shadow:none;transform:none;-webkit-text-stroke:0;white-space:nowrap;text-align:left}
 .hero-sub{margin-top:20px;height:47px;font:400 18px/23.4px var(--font-ddin);letter-spacing:3px;color:#daefff;text-transform:uppercase;white-space:nowrap}
 .hero-hello{position:absolute;left:0;top:248px;width:658px;height:120px}
@@ -73,7 +76,7 @@ html,body{margin:0;padding:0}
 .hero-stats{position:absolute;left:0;top:849px;width:1600px;height:71px;padding:0 10px;display:flex;align-items:center;justify-content:flex-start;gap:100px}
 .hs-item{display:flex;align-items:center;justify-content:flex-start;gap:24px;width:244.2px;flex:none;height:71px;text-align:left;background:transparent}
 .hs-main{display:flex;align-items:center;gap:20px}
-.hs-icon{width:65px;height:65px;border-radius:10px;display:block;flex:none}
+.hs-icon{width:64px;height:64px;display:block;flex:none}
 .hs-col{display:flex;flex-direction:column;gap:2px}
 .hs-num{display:flex;align-items:flex-end;gap:10px;height:43px}
 .hs-num strong{font:700 36px/43.2px var(--font-ddin);color:#fff;letter-spacing:0}
@@ -309,8 +312,8 @@ html,body{margin:0;padding:0}
 
 /* AI 资源中心 M09 */
 .ai-sec{padding:40px 0 120px;background:#ebf2fa}
-.ai-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.ai-card{height:280px;padding:40px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,0.97) 0%,rgba(255,255,255,0.95) 30%,rgba(255,255,255,0.93) 80%,rgba(255,255,255,0.96) 100%);display:flex;flex-direction:column;gap:22px;cursor:pointer;overflow:hidden;border:1px solid rgba(255,255,255,0.6)}
+.ai-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+.ai-card{height:280px;padding:40px;border-radius:24px;background-color:#0081e6;background-image:linear-gradient(180deg,rgba(255,255,255,0.97) 0%,rgba(255,255,255,0.99) 29.66%,rgba(255,255,255,0.97) 79.77%,rgba(255,255,255,0.96) 100%);display:flex;flex-direction:column;gap:22px;cursor:pointer;overflow:hidden;border:0}
 .ai-head{display:flex;align-items:center;gap:20px;height:84px;flex:none}
 .ai-ico{width:84px;height:84px;border-radius:16px;background:#fff;padding:6px;display:flex;align-items:center;justify-content:center;flex:none}
 .ai-ico img{width:72px;height:72px;border-radius:12px;object-fit:contain;display:block}

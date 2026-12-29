@@ -17,10 +17,14 @@ try {
   await Promise.all([1920, 1024, 768, 390, 360].map(async width => {
     const p = await browser.newPage({ viewport: { width, height: width === 1920 ? 1080 : 900 }, reducedMotion: 'reduce' })
     const errors = [], embedErrors = []
-    p.on('pageerror', e => {
-      const stack = String(e.stack || '')
-      if (/chaoxing\.com/.test(stack)) embedErrors.push(e.message)
-      else errors.push(e.message + (stack ? '\n' + stack : ''))
+    const cdp = await p.context().newCDPSession(p)
+    await cdp.send('Runtime.enable')
+    cdp.on('Runtime.exceptionThrown', ev => {
+      const d = ev.exceptionDetails || {}
+      const u = d.url || ''
+      const msg = String((d.exception && (d.exception.description || d.exception.value)) || d.text || '')
+      if (u.includes('chaoxing.com')) embedErrors.push(msg.split('\n')[0])
+      else errors.push(msg + ' (exception url=' + u + ')')
     })
     p.setDefaultTimeout(8000)
     await p.goto(url, { waitUntil: 'domcontentloaded' })
@@ -186,6 +190,14 @@ try {
       const anim = await p.locator('.ov-sec .sec-more').evaluate(el => getComputedStyle(el, ':after').animationName)
       assert.ok(anim.includes('btnShine'), `按钮流光动画未生效: ${anim}`)
       await p.mouse.move(0, 0)
+      
+            // 本轮契约断言：顶部蓝线已移除、小航机器人无悬浮律动、查看更多描边已变浅
+            assert.equal(await p.locator('.vh-topline').count(), 0, '顶部蓝线元素仍存在')
+            const botAnim = await p.evaluate(() => getComputedStyle(document.querySelector('.hero-botbox img')).animationName)
+            assert.equal(botAnim, 'none', `小航机器人仍存在悬浮动画（animationName=${botAnim}）`)
+            const moreBorder = await p.locator('.ov-sec .sec-more').evaluate(el => getComputedStyle(el).borderTopColor)
+            const mbNums = moreBorder.match(/[\d.]+/g).map(Number)
+            assert.ok(mbNums[0] > 215 && mbNums[1] > 225, `查看更多描边未变浅（color=${moreBorder}）`)
     }
 
     await checkWidth('after-all-interactions')
