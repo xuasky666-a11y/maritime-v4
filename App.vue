@@ -1,5 +1,5 @@
 <script setup>
-import {ref,computed,onMounted,nextTick} from 'vue'
+import {ref,computed,onMounted,onUnmounted,nextTick} from 'vue'
 import {ArrowUpRight,ArrowRight,ArrowUp,ChevronRight,ChevronLeft,ChevronsDown,Sparkles,Menu,X,Plus,Anchor,Layers,Send,BookOpen,Compass,Network,RotateCw,Clock3,GraduationCap,Award,Check,MapPin,Phone,Calendar,Monitor,ScrollText,Info,Expand} from 'lucide-vue-next'
 import {majors,sim} from './data'
 import {courses,profiles,jobs,cruiseLibrary} from './content'
@@ -147,6 +147,60 @@ function labCourse(){
  nextTick(()=>{window.scrollTo(0,0);showCourse(c)})
 }
 onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
+
+// 1. 所有模块进入视口出现动效（原生 IntersectionObserver，仅播一次，动画结束 transform 归零）
+let revealObserver=null
+onMounted(()=>{
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(!reduce&&'IntersectionObserver' in window){
+  const secs=Array.from(document.querySelectorAll('.v4-main > section')).filter(el=>el.id!=='s0')
+  secs.forEach(el=>el.classList.add('sec-reveal'))
+  revealObserver=new IntersectionObserver(entries=>{
+   entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('sec-shown');revealObserver.unobserve(en.target)}})
+  },{threshold:0.08,rootMargin:'0px 0px -30px 0px'})
+  secs.forEach(el=>revealObserver.observe(el))
+  document.getElementById('s0')?.classList.add('hero-enter')
+ }
+})
+onUnmounted(()=>{if(revealObserver)revealObserver.disconnect();if(shipRaf)cancelAnimationFrame(shipRaf)})
+
+// 2. 船体剖面悬停「整船跟随视差轻移 + 轻微 3D 视角倾斜」（帧率无关阻尼插值，标注同步平移保持对位）
+const ovMarksRef=ref(null)
+const shipTarget={x:0,y:0,rx:0,ry:0}
+const shipCur={x:0,y:0,rx:0,ry:0}
+let shipRaf=0,shipLast=0
+function stepShip(now){
+ const dt=shipLast?Math.min(50,now-shipLast):16
+ shipLast=now
+ const a=1-Math.exp(-dt/105)
+ let moving=false
+ for(const k of ['x','y','rx','ry']){
+  const d=shipTarget[k]-shipCur[k]
+  if(Math.abs(d)>0.015){shipCur[k]+=d*a;moving=true}else{shipCur[k]=shipTarget[k]}
+ }
+ const img=document.querySelector('.ov-ship-img')
+ if(img){
+  const {x,y,rx,ry}=shipCur
+  img.style.transform=(Math.abs(x)+Math.abs(y)+Math.abs(rx)+Math.abs(ry)<0.02)?'none':`perspective(1200px) translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
+ }
+ if(ovMarksRef.value){
+  ovMarksRef.value.style.transform=(Math.abs(shipCur.x)+Math.abs(shipCur.y)<0.02)?'none':`translate3d(${shipCur.x.toFixed(2)}px,${shipCur.y.toFixed(2)}px,0)`
+ }
+ if(moving)shipRaf=requestAnimationFrame(stepShip)
+ else{shipRaf=0;shipLast=0}
+}
+function onShipMove(e){
+ if(e.pointerType==='touch'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const host=e.currentTarget,r=host.getBoundingClientRect()
+ const nx=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-0.5)*2))
+ const ny=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-0.5)*2))
+ shipTarget.x=nx*9;shipTarget.y=ny*6;shipTarget.rx=-ny*3;shipTarget.ry=nx*4
+ if(!shipRaf){shipLast=0;shipRaf=requestAnimationFrame(stepShip)}
+}
+function onShipLeave(){
+ shipTarget.x=0;shipTarget.y=0;shipTarget.rx=0;shipTarget.ry=0
+ if(!shipRaf){shipLast=0;shipRaf=requestAnimationFrame(stepShip)}
+}
 </script>
 
 <template>
@@ -208,14 +262,16 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
    </div>
    <div class="ov-body">
     <div class="ov-row">
-     <div class="ov-ship">
-      <img class="ov-ship-img" :src="asset('@design/ship-cutaway.png')" alt="船舶教学剖面示意图">
-      <template v-for="(mk,k) in overviewMarkers" :key="mk.label">
-       <i class="ov-dot" :class="{chosen:idx===k}" :style="{left:mk.dotX+'%',top:mk.dotY+'%'}"></i>
-       <i v-if="k!==0" class="ov-line" :style="{left:mk.lineX+'%',top:mk.lineY+'%',height:mk.lineH+'%'}"></i>
-       <img v-if="k===0" class="ov-bridge-line" :src="asset('@design/bridge-line.svg')" alt="" :style="{left:mk.lineX+'%',top:mk.lineY+'%',width:mk.lineW+'%',height:mk.lineH+'%'}">
-       <button class="ov-pin-tag" :class="{chosen:idx===k}" :style="{left:(k===0?mk.x:mk.labelX)+'%',top:(k===0?mk.y:mk.labelY)+'%'}" @click="select(k)">{{mk.label}}</button>
-      </template>
+     <div class="ov-ship" @pointermove="onShipMove" @pointerleave="onShipLeave">
+      <img class="ov-ship-img" :src="asset('@design/ship-cutaway-alpha.png')" alt="船舶教学剖面示意图">
+      <div class="ov-marks" ref="ovMarksRef">
+       <template v-for="(mk,k) in overviewMarkers" :key="mk.label">
+        <i class="ov-dot" :class="{chosen:idx===k}" :style="{left:mk.dotX+'%',top:mk.dotY+'%'}"></i>
+        <i v-if="k!==0" class="ov-line" :style="{left:mk.lineX+'%',top:mk.lineY+'%',height:mk.lineH+'%'}"></i>
+        <img v-if="k===0" class="ov-bridge-line" :src="asset('@design/bridge-line.svg')" alt="" :style="{left:mk.lineX+'%',top:mk.lineY+'%',width:mk.lineW+'%',height:mk.lineH+'%'}">
+        <button class="ov-pin-tag" :class="{chosen:idx===k}" :style="{left:(k===0?mk.x:mk.labelX)+'%',top:(k===0?mk.y:mk.labelY)+'%'}" @click="select(k)">{{mk.label}}</button>
+       </template>
+      </div>
      </div>
      <div class="ov-info">
       <div class="ov-cat"><component :is="m.icon" :size="24"/><div class="ov-cats"><span>{{m.place}}</span><i></i><span>{{m.role}}</span></div></div>
@@ -310,7 +366,7 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
        <button class="cp-plan-btn" @click="showPlan(job.major)">查看培养方案<ArrowUpRight :size="18"/></button>
       </div>
       <div class="cp2-chart" :style="{backgroundImage:'url('+asset('@design/route-map-v5.png')+')'}">
-       <img class="route-line-img" :src="asset('@design/route-line.png')" alt="" aria-hidden="true">
+       <img class="route-line-img" :src="asset('@design/route-line.svg')" alt="" aria-hidden="true">
        <button v-for="(s,i) in job.stages.slice(0,4)" :key="i" class="cp2-station" :style="{left:stationBoxes[i].left+'px',top:stationBoxes[i].top+'px'}" :class="{on:mapStage===i}" @click="mapStage=i"><img class="pin-pic" :src="asset(pinImgs[i])" alt=""><span class="st-tag" :style="{left:stationBoxes[i].tx+'px',top:stationBoxes[i].ty+'px'}">{{s.name}}</span></button>
       </div>
      </div>
@@ -345,12 +401,12 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
     <a class="sec-more dark" :href="sim" target="_blank">查看更多<ChevronRight :size="16"/></a>
    </div>
    <div class="vb2-body">
-    <div class="vb2-intro" role="button" tabindex="0" @click="open('实训基地详情')" @keyup.enter="open('实训基地详情')" :style="{backgroundImage:'url('+asset('@design/lab-intro-bg.png')+')'}">
-     <div class="vb2-itop">
+    <div class="vb2-intro" role="button" tabindex="0" aria-label="航海技术专业实训基地，点击查看详情" @click="open('实训基地详情')" @keyup.enter="open('实训基地详情')" :style="{backgroundImage:'url('+asset('@design/lab-intro-card-full.png')+')'}">
+     <div class="vb2-itop" style="visibility:hidden" aria-hidden="true">
       <div class="vb2-ihead"><h3>航海技术专业实训基地</h3><ChevronRight :size="20"/></div>
       <p class="vb2-ip">{{labIntroText}}</p>
      </div>
-     <div class="vb2-istats"><div><strong>2</strong><span>建设平台</span></div><div><strong>5</strong><span>规划中心</span></div><div><strong>17</strong><span>核心课程覆盖</span></div></div>
+     <div class="vb2-istats" style="visibility:hidden" aria-hidden="true"><div><strong>2</strong><span>建设平台</span></div><div><strong>5</strong><span>规划中心</span></div><div><strong>17</strong><span>核心课程覆盖</span></div></div>
     </div>
     <div class="vb2-right">
      <div class="vb2-detail">

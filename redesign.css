@@ -813,3 +813,38 @@ html,body{margin:0;padding:0}
 .pb-right{height:640px}
 .pb-fig{height:340px}
 .pb-bottom{height:179px;flex:none}
+
+/* ================= 本轮 6 项契约与交互实现 ================= */
+/* 1. 所有模块进入视口出现动效（首屏载入动画 + 后续模块滚动浮现） */
+.sec-reveal{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(0.16,1,0.3,1),transform .8s cubic-bezier(0.16,1,0.3,1);will-change:opacity,transform}
+.sec-reveal.sec-shown{opacity:1;transform:none}
+@keyframes heroRiseIn{0%{opacity:0;transform:translateY(26px)}100%{opacity:1;transform:translateY(0)}}
+.hero-enter .hero-left{animation:heroRiseIn .85s cubic-bezier(0.16,1,0.3,1) 0.05s backwards}
+.hero-enter .hero-hello{animation:heroRiseIn .85s cubic-bezier(0.16,1,0.3,1) 0.16s backwards}
+.hero-enter .hero-ask{animation:heroRiseIn .85s cubic-bezier(0.16,1,0.3,1) 0.24s backwards}
+.hero-enter .hero-hints{animation:heroRiseIn .85s cubic-bezier(0.16,1,0.3,1) 0.32s backwards}
+.hero-enter .hero-stats{animation:heroRiseIn .85s cubic-bezier(0.16,1,0.3,1) 0.38s backwards}
+.hero-enter .hero-explore{animation:heroRiseIn .85s cubic-bezier(0.16,1,0.3,1) 0.28s backwards}
+@media (prefers-reduced-motion: reduce){
+  .sec-reveal{opacity:1!important;transform:none!important;transition:none!important}
+  .hero-enter *{animation:none!important}
+}
+
+/* 2. 船体剖面正片叠底（白底融入下方海图背景）与悬停视差容器 */
+.ov-ship{background:transparent!important;isolation:auto;cursor:pointer}
+.ov-ship-img{mix-blend-mode:multiply;-webkit-transform:translateZ(0);will-change:transform}
+.ov-marks{position:absolute;inset:0;pointer-events:none}
+.ov-marks .ov-pin-tag{pointer-events:auto}
+
+/* 3. 航线改为完整矢量 SVG（不被 24px 描边外扩裁切） */
+.route-line-img{left:0;top:31px;width:1036px;height:125px;z-index:1}
+
+/* 4. 左卡整卡官方切图：悬停轻微提亮提示可点击查看详情 */
+.vb2-intro:hover{filter:brightness(1.04)}
+
+/* 5. 锚点定位上移约 40px（100px，紧贴 100px 吸顶导航下沿，消除中间夹深色条；标题在内边距下完整可见） */
+.v4-sec{scroll-margin-top:100px}
+#s0.v4-hero{scroll-margin-top:0}
+.ov-ship-img{-webkit-transform:none}
+/* 船体使用去白底透明 PNG，采用正常混合避免非纯白噪点压暗背景 */
+.ov-ship-img{mix-blend-mode:normal}

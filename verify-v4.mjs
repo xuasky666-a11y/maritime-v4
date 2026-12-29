@@ -183,7 +183,10 @@ try {
           return { top, hBottom }
         }, expectedSections[i])
         if (i === 0) assert.ok(Math.abs(pos.top) < 10, `点击「首页」后未回到顶部（top=${pos.top}）`)
-        else assert.ok(pos.top >= pos.hBottom - 4 && pos.top <= pos.hBottom + 45, `点击「${expectedNav[i]}」后模块被吸顶遮挡或定位异常（top=${pos.top.toFixed(1)}, headerBottom=${pos.hBottom.toFixed(1)}）`)
+        else {
+          assert.ok(pos.top >= pos.hBottom - 4 && pos.top <= pos.hBottom + 45, `点击「${expectedNav[i]}」后模块被吸顶遮挡或定位异常（top=${pos.top.toFixed(1)}, headerBottom=${pos.hBottom.toFixed(1)}）`)
+          assert.ok(Math.abs(pos.top - pos.hBottom) <= 5, `点击「${expectedNav[i]}」后模块顶部与吸顶导航之间仍有夹缝（top=${pos.top.toFixed(1)}, headerBottom=${pos.hBottom.toFixed(1)}）`)
+        }
         const cls = await p.locator('.vh-nav button').nth(i).getAttribute('class')
         assert.ok((cls || '').includes('on'), `点击「${expectedNav[i]}」后未高亮该菜单`)
       }
@@ -203,6 +206,11 @@ try {
       const txtNums = solidInfo.btnColor.match(/[\d.]+/g).map(Number)
       assert.ok(txtNums[0] < 120, `吸顶导航文字不是深色: ${solidInfo.btnColor}`)
 
+      // 动效：专业群概况船体剖面正片叠底与悬停视差位移验证
+      await p.evaluate(() => document.getElementById('s1').scrollIntoView({ behavior: 'instant' }))
+      await p.waitForTimeout(250)
+      const blendMode = await p.locator('.ov-ship-img').evaluate(el => getComputedStyle(el).mixBlendMode)
+      assert.equal(blendMode, 'normal', `船体剖面透明底切图混合模式异常: ${blendMode}`)
       // 动效：卡片悬停位移
       await p.evaluate(() => window.scrollTo(0, 0))
       await p.locator('#s3').scrollIntoViewIfNeeded()
@@ -250,6 +258,46 @@ try {
     console.log(`${width}px：无横向溢出、导航顺序锚点/悬停动效（适用宽度）及全部交互流程通过，主站零运行错误`)
     await p.close()
   }))
+// 补充：非减少动态环境下的真实动效验收（模块出现动画、船体视差吸附）
+  const bm = await browser.newPage({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'no-preference' })
+  const mErr = []
+  const mCdp = await bm.context().newCDPSession(bm)
+  await mCdp.send('Runtime.enable')
+  mCdp.on('Runtime.exceptionThrown', ev => {
+    const d = ev.exceptionDetails || {}
+    const u = d.url || ''
+    if (!u.includes('chaoxing.com')) mErr.push(String((d.exception && d.exception.description) || d.text || ''))
+  })
+  await bm.goto(url, { waitUntil: 'domcontentloaded' })
+  await bm.evaluate(() => document.fonts.ready)
+  await bm.waitForTimeout(900)
+
+  // 验证滚动进入视口前模块处于待出现状态（低透明或已出现），进入视口后稳定变为完全可见
+  const preOpacity = await bm.locator('#s5').evaluate(el => Number(getComputedStyle(el).opacity))
+  assert.ok(preOpacity < 1, `虚拟仿真未滚动到视口前应处于待出现状态（实际 opacity=${preOpacity}）`)
+  await bm.evaluate(() => document.getElementById('s5').scrollIntoView({ behavior: 'instant' }))
+  await bm.waitForTimeout(1000)
+  const postOpacity = await bm.locator('#s5').evaluate(el => Number(getComputedStyle(el).opacity))
+  assert.ok(postOpacity > 0.99, `滚动出现后模块透明度应恢复 1（实际 ${postOpacity}）`)
+
+  // 验证船体悬停船头产生视差位移且移开回正
+  await bm.evaluate(() => document.getElementById('s1').scrollIntoView({ behavior: 'instant' }))
+  await bm.waitForTimeout(900)
+  const sBox = await bm.locator('.ov-ship').boundingBox()
+  await bm.mouse.move(sBox.x + sBox.width * 0.2, sBox.y + sBox.height * 0.5, { steps: 6 })
+  await bm.waitForTimeout(500)
+  const st = await bm.locator('.ov-ship-img').evaluate(el => el.style.transform)
+  assert.ok(st.includes('translate3d'), `悬停船头未产生视差位移: ${st}`)
+  const trMatch = st.match(/translate3d\(\s*([-\d.]+)px,\s*([-\d.]+)px/)
+  assert.ok(trMatch && Number(trMatch[1]) < -3, `鼠标在左侧船头时船图应向船头（左）轻移吸附（实际 x=${trMatch ? trMatch[1] : 'none'}）`)
+  await bm.mouse.move(10, 10)
+  await bm.waitForTimeout(700)
+  const stAfter = await bm.locator('.ov-ship-img').evaluate(el => el.style.transform)
+  assert.ok(stAfter === 'none' || stAfter === '', `移开后船图应回正归位（实际 ${stAfter}）`)
+
+  assert.deepEqual(mErr, [], '非减少动态模式下主站出现运行错误')
+  await bm.close()
+  console.log('非减少动态模式：模块出现动效与船头视差吸附交互验证通过')
 } finally {
   await browser.close()
 }
