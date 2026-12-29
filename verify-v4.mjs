@@ -283,7 +283,7 @@ try {
   const preOpacity = await bm.locator('#s5').evaluate(el => Number(getComputedStyle(el).opacity))
   assert.ok(preOpacity < 1, `虚拟仿真未滚动到视口前应处于待出现状态（实际 opacity=${preOpacity}）`)
   await bm.evaluate(() => document.getElementById('s5').scrollIntoView({ behavior: 'instant' }))
-  await bm.waitForTimeout(1000)
+  await bm.waitForTimeout(1700)
   const postOpacity = await bm.locator('#s5').evaluate(el => Number(getComputedStyle(el).opacity))
   assert.ok(postOpacity > 0.99, `滚动出现后模块透明度应恢复 1（实际 ${postOpacity}）`)
 
@@ -301,6 +301,27 @@ try {
   await bm.waitForTimeout(700)
   const stAfter = await bm.locator('.ov-ship-img').evaluate(el => el.style.transform)
   assert.ok(stAfter === 'none' || stAfter === '', `移开后船图应回正归位（实际 ${stAfter}）`)
+
+  // 验证鼠标滚轮阻尼效果：滚轮一次后不是瞬时跳完，而是按平滑曲线推进并最终收敛
+  await bm.evaluate(() => window.scrollTo(0, 600))
+  await bm.waitForTimeout(200)
+  await bm.locator('body').hover({ position: { x: 960, y: 500 } })
+  const yBefore = await bm.evaluate(() => window.scrollY)
+  await bm.mouse.wheel(0, 600)
+  await bm.waitForTimeout(60)
+  const y60 = await bm.evaluate(() => window.scrollY)
+  await bm.waitForTimeout(150)
+  const y210 = await bm.evaluate(() => window.scrollY)
+  await bm.waitForTimeout(800)
+  const yFinal = await bm.evaluate(() => window.scrollY)
+  console.log('wheel damping trajectory:', { yBefore, y60: +y60.toFixed(1), y210: +y210.toFixed(1), yFinal: +yFinal.toFixed(1) })
+  assert.ok(y60 > yBefore && y60 < yFinal, `滚轮阻尼应在 60ms 时部分推进而非瞬时到位（yBefore=${yBefore}, y60=${y60}, yFinal=${yFinal}）`)
+  assert.ok(y210 > y60 && yFinal > y210, '滚轮阻尼轨迹应单调平滑推进')
+  assert.ok(Math.abs(yFinal - (yBefore + 630)) < 60, `滚轮阻尼最终落点应接近目标（期望约 ${yBefore+630}，实际 ${yFinal}）`)
+
+  // 浅色模块背景一致性验证（s2/s3/s4 统一 #ebf2fa）
+  const lightBgs = await bm.evaluate(() => ['s2','s3','s4'].map(id => getComputedStyle(document.getElementById(id)).backgroundColor))
+  assert.ok(lightBgs.every(c => c === 'rgb(235, 242, 250)'), `浅色模块背景未统一为 #ebf2fa: ${lightBgs.join(' | ')}`)
 
   assert.deepEqual(mErr, [], '非减少动态模式下主站出现运行错误')
   await bm.close()

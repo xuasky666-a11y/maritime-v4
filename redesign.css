@@ -852,3 +852,39 @@ html,body{margin:0;padding:0}
 /* 首屏动态背景视频层（置于静态兜底背景之上、渐进模糊与文字之下） */
 .hero-bg-video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;pointer-events:none;display:block;filter:none!important}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto!important}}
+
+/* ================= 背景衔接统一与专业建设右侧背景、出现动效强化 ================= */
+/* 1. 浅色模块链统一协调为设计稿 #ebf2fa（覆盖 style.css 中旧的 #s4 / #s2 白蓝渐变断层） */
+.v4-main > section#s2,
+.v4-main > section#s3,
+.v4-main > section#s4,
+.v4-main > section.em-sec,
+.v4-main > section#sAi{background-color:#ebf2fa!important;background-image:none!important}
+
+/* 专业群概况背景已含原稿底部渐变至 #ebf2fa，与下方专业建设无缝衔接 */
+
+/* 深色虚拟仿真与上下浅色模块之间做柔和渐变过渡（限制在模块上下空白边距内，不遮标题与卡片） */
+#s5.vb2-sec:before{
+  content:''!important;display:block!important;position:absolute;left:0;right:0;top:0;height:56px;width:auto;
+  background:linear-gradient(180deg,#ebf2fa 0%,rgba(235,242,250,0.62) 36%,rgba(235,242,250,0) 100%)!important;
+  backdrop-filter:none!important;z-index:1!important;pointer-events:none;border-radius:0!important;margin:0!important
+}
+#s5.vb2-sec:after{
+  content:''!important;display:block!important;position:absolute;left:0;right:0;bottom:0;top:auto;height:60px;width:auto;
+  background:linear-gradient(0deg,#ebf2fa 0%,rgba(235,242,250,0.6) 38%,rgba(235,242,250,0) 100%)!important;
+  backdrop-filter:none!important;z-index:1!important;pointer-events:none;border-radius:0!important;margin:0!important
+}
+
+/* 2. 专业建设右侧背景渐变方向对齐 Figma（起点在底部 #d4e8fc，顶部浅蓝 #e5f4ff） */
+.v4-main .pb-right{background:linear-gradient(0deg,#d4e8fc 0%,#e5f4ff 100%)!important}
+
+/* 3. 强化模块出现动效：更大上浮幅度（84px）+ 轻微缩放展开（0.96）+ 更从容节奏（1.25s） */
+.sec-reveal{opacity:0;transform:translateY(84px) scale(0.96);transition:opacity 1.25s cubic-bezier(0.16,1,0.3,1),transform 1.25s cubic-bezier(0.16,1,0.3,1);will-change:opacity,transform}
+.sec-reveal.sec-shown{opacity:1;transform:none}
+@keyframes heroRiseIn{0%{opacity:0;transform:translateY(44px)}100%{opacity:1;transform:translateY(0)}}
+.hero-enter .hero-left{animation:heroRiseIn 1.05s cubic-bezier(0.16,1,0.3,1) 0.05s backwards}
+.hero-enter .hero-hello{animation:heroRiseIn 1.05s cubic-bezier(0.16,1,0.3,1) 0.14s backwards}
+.hero-enter .hero-ask{animation:heroRiseIn 1.05s cubic-bezier(0.16,1,0.3,1) 0.22s backwards}
+.hero-enter .hero-hints{animation:heroRiseIn 1.05s cubic-bezier(0.16,1,0.3,1) 0.3s backwards}
+.hero-enter .hero-stats{animation:heroRiseIn 1.05s cubic-bezier(0.16,1,0.3,1) 0.36s backwards}
+.hero-enter .hero-explore{animation:heroRiseIn 1.05s cubic-bezier(0.16,1,0.3,1) 0.26s backwards}

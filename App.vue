@@ -214,6 +214,70 @@ function onShipLeave(){
  shipTarget.x=0;shipTarget.y=0;shipTarget.rx=0;shipTarget.ry=0
  if(!shipRaf){shipLast=0;shipRaf=requestAnimationFrame(stepShip)}
 }
+
+// 鼠标滚轮阻尼平滑滚动（指数阻尼惯性缓动，智能避让弹窗/内部滚动/锚点键盘滚动）
+let wheelTarget=0,wheelCurrent=0,wheelRaf=0,wheelLastTime=0,wheelActive=false
+function maxPageScroll(){return Math.max(0,document.documentElement.scrollHeight-window.innerHeight)}
+function stepWheel(now){
+ const dt=wheelLastTime?Math.min(48,now-wheelLastTime):16
+ wheelLastTime=now
+ const ease=1-Math.exp(-dt/110)
+ wheelCurrent+=(wheelTarget-wheelCurrent)*ease
+ if(Math.abs(wheelTarget-wheelCurrent)<0.4){wheelCurrent=wheelTarget;window.scrollTo(0,wheelCurrent);wheelActive=false;wheelRaf=0;wheelLastTime=0;return}
+ window.scrollTo(0,wheelCurrent)
+ wheelRaf=requestAnimationFrame(stepWheel)
+}
+function isInInnerScroller(el){
+ let node=el
+ while(node&&node!==document.body&&node!==document.documentElement){
+  if(node instanceof HTMLElement){
+   const oy=getComputedStyle(node).overflowY
+   if((oy==='auto'||oy==='scroll')&&node.scrollHeight>node.clientHeight+4)return true
+  }
+  node=node.parentElement
+ }
+ return false
+}
+function onWheelSmooth(e){
+ if(e.ctrlKey)return
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ if(document.querySelector('dialog[open]')||lab.value)return
+ if(isInInnerScroller(e.target))return
+ e.preventDefault()
+ let dy=e.deltaY
+ if(e.deltaMode===1)dy*=32
+ else if(e.deltaMode===2)dy*=window.innerHeight
+ dy=Math.max(-600,Math.min(600,dy))
+ if(!wheelActive){
+  wheelActive=true
+  wheelCurrent=window.scrollY
+  wheelTarget=window.scrollY
+  wheelLastTime=0
+ }
+ wheelTarget=Math.max(0,Math.min(maxPageScroll(),wheelTarget+dy*1.05))
+ if(!wheelRaf)wheelRaf=requestAnimationFrame(stepWheel)
+}
+function onNativeScrollSync(){
+ if(!wheelActive)return
+ // 若外部（键盘、滚动条拖动、导航锚点平滑定位）大幅改变滚动位置，同步状态让位给原生行为
+ if(Math.abs(window.scrollY-wheelCurrent)>40){
+  if(wheelRaf)cancelAnimationFrame(wheelRaf)
+  wheelRaf=0;wheelActive=false;wheelLastTime=0
+  wheelCurrent=wheelTarget=window.scrollY
+ }
+}
+onMounted(()=>{
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  document.documentElement.style.scrollBehavior='auto'
+  window.addEventListener('wheel',onWheelSmooth,{passive:false})
+  window.addEventListener('scroll',onNativeScrollSync,{passive:true})
+ }
+})
+onUnmounted(()=>{
+ if(wheelRaf)cancelAnimationFrame(wheelRaf)
+ window.removeEventListener('wheel',onWheelSmooth)
+ window.removeEventListener('scroll',onNativeScrollSync)
+})
 </script>
 
 <template>
@@ -268,7 +332,7 @@ function onShipLeave(){
  </section>
 
  <!-- M02 专业群概况 -->
- <section id="s1" class="v4-sec ov-sec" :style="{backgroundImage:'url('+asset('@design/overview-bg.jpg')+')'}">
+ <section id="s1" class="v4-sec ov-sec" :style="{backgroundImage:'url('+asset('@design/overview-bg-v7.jpg')+')'}">
   <div class="sec-inner">
    <div class="sec-head">
     <div class="sec-mark"><img class="sec-bi" :src="asset('@design/brand-icon.svg')" alt=""><div class="sec-en">CLUSTER OVERVIEW</div><h2>专业群概况</h2></div>
