@@ -16,8 +16,12 @@ const expectedSections = ['s0', 's1', 's2', 's3', 's4', 's5', 'sEmbed']
 try {
   await Promise.all([1920, 1024, 768, 390, 360].map(async width => {
     const p = await browser.newPage({ viewport: { width, height: width === 1920 ? 1080 : 900 }, reducedMotion: 'reduce' })
-    const errors = []
-    p.on('pageerror', e => errors.push(e.message))
+    const errors = [], embedErrors = []
+    p.on('pageerror', e => {
+      const stack = String(e.stack || '')
+      if (/chaoxing\.com/.test(stack)) embedErrors.push(e.message)
+      else errors.push(e.message + (stack ? '\n' + stack : ''))
+    })
     p.setDefaultTimeout(8000)
     await p.goto(url, { waitUntil: 'domcontentloaded' })
     await p.evaluate(() => document.fonts.ready)
@@ -49,17 +53,19 @@ try {
     await p.locator('.pb-ptabs button').nth(0).click()
     await p.locator('.pb-tabs button').nth(0).click()
 
-    // 3. 内嵌网页模块：多内嵌页 tab 切换 + 放大预览弹窗
-    assert.equal(await p.locator('.em-tabs button').count(), 4, '内嵌 tab 数量不为 4')
-    assert.deepEqual(await p.locator('.em-tabs button').allTextContents(), ['岗位地图', '学习地图', '课程地图', '专业群图谱'])
-    assert.ok(await p.locator('.em-live-iframe').nth(0).isVisible(), '默认应显示第 1 个内嵌 iframe')
-    await p.locator('.em-tabs button').nth(1).click()
-    assert.ok(await p.locator('.em-tabs button').nth(1).evaluate(el => el.classList.contains('on')), '学习地图 tab 未选中')
-    assert.ok(await p.locator('.em-live-iframe').nth(1).isVisible(), '切换后学习地图 iframe 未显示')
-    await p.locator('.em-tabs button').nth(0).click()
-    await p.locator('.em-sec .sec-more').click()
-    await p.locator('dialog[open] .embed-preview-blank iframe').waitFor()
-    await p.keyboard.press('Escape')
+    // 3. 4 个独立内嵌模块：标题各自正确、各自内嵌真实网址
+    const emIds = ['sEmbed', 'sAbility', 'sCourseMap', 'sCourseGraph']
+    const emTitles = await p.evaluate(ids => ids.map(id => document.querySelector('#' + id + ' h2')?.textContent), emIds)
+    assert.deepEqual(emTitles, ['岗位图谱', '能力图谱', '课程地图', '课程图谱'], '4 个内嵌模块标题不正确')
+    const srcList = []
+    for (const id of emIds) {
+      assert.equal(await p.locator('#' + id + ' .em-single-iframe').count(), 1, id + ' 缺少独立内嵌 iframe')
+      const href = await p.locator('#' + id + ' .sec-more').getAttribute('href')
+      assert.ok((href || '').startsWith('https://'), id + ' 查看更多链接不正确')
+      const src = await p.locator('#' + id + ' .em-single-iframe').getAttribute('src')
+      srcList.push(src)
+    }
+    assert.equal(new Set(srcList).size, 4, '4 个内嵌 iframe 地址应各不相同')
 
     // 4. 课程体系 5 卡与完整课程库弹窗
     assert.equal(await p.locator('.cs-card').count(), 5)
@@ -140,11 +146,30 @@ try {
       for (let i = 0; i < expectedNav.length; i++) {
         await p.locator('.vh-nav button').nth(i).click()
         await p.waitForTimeout(450)
-        const top = await p.evaluate(id => document.getElementById(id).getBoundingClientRect().top, expectedSections[i])
-        assert.ok(Math.abs(top) < 20, `点击「${expectedNav[i]}」后未定位到对应模块（top=${top.toFixed(1)}）`)
+        const pos = await p.evaluate(id => {
+          const top = document.getElementById(id).getBoundingClientRect().top
+          const hBottom = document.querySelector('.v4-header').getBoundingClientRect().bottom
+          return { top, hBottom }
+        }, expectedSections[i])
+        if (i === 0) assert.ok(Math.abs(pos.top) < 10, `点击「首页」后未回到顶部（top=${pos.top}）`)
+        else assert.ok(pos.top >= pos.hBottom - 4 && pos.top <= pos.hBottom + 45, `点击「${expectedNav[i]}」后模块被吸顶遮挡或定位异常（top=${pos.top.toFixed(1)}, headerBottom=${pos.hBottom.toFixed(1)}）`)
         const cls = await p.locator('.vh-nav button').nth(i).getAttribute('class')
         assert.ok((cls || '').includes('on'), `点击「${expectedNav[i]}」后未高亮该菜单`)
       }
+
+      // 下滑吸顶浅色导航验证：背景浅色、文字深色
+      await p.evaluate(() => window.scrollTo(0, 1500))
+      await p.waitForTimeout(300)
+      const solidInfo = await p.locator('.v4-header').evaluate(el => {
+        const bg = getComputedStyle(el).backgroundColor
+        const btnColor = getComputedStyle(el.querySelectorAll('.vh-nav button')[1]).color
+        return { bg, btnColor, hasSolid: el.classList.contains('solid') }
+      })
+      assert.ok(solidInfo.hasSolid, '滚动后 header 未进入吸顶状态')
+      const bgNums = solidInfo.bg.match(/[\d.]+/g).map(Number)
+      assert.ok(bgNums[0] > 240 && bgNums[1] > 240 && bgNums[2] > 240, `吸顶导航背景不是浅色: ${solidInfo.bg}`)
+      const txtNums = solidInfo.btnColor.match(/[\d.]+/g).map(Number)
+      assert.ok(txtNums[0] < 120, `吸顶导航文字不是深色: ${solidInfo.btnColor}`)
 
       // 动效：卡片悬停位移
       await p.evaluate(() => window.scrollTo(0, 0))
@@ -181,7 +206,8 @@ try {
         await p.locator('#sAi').screenshot({ path: 'preview/ai1920.png' })
       }
     }
-    console.log(`${width}px：无横向溢出、导航顺序锚点/悬停动效（适用宽度）及全部交互流程通过，零运行错误`)
+    if (embedErrors.length) console.log(`${width}px：内嵌第三方超星 iframe 内部异常提示 ${embedErrors.length} 条（非主站脚本）：`, embedErrors.slice(0, 3))
+    console.log(`${width}px：无横向溢出、导航顺序锚点/悬停动效（适用宽度）及全部交互流程通过，主站零运行错误`)
     await p.close()
   }))
 } finally {

@@ -29,15 +29,14 @@ export function mockProduct(id){
  </style><main><small>航海技术专业群 · 培养方案演示</small><h1>${program?'专业与岗位关系':'海船三副学习地图'}</h1><section>${body}</section></main></html>`
 }
 
-// 内嵌网页模块配置：
-// 1. 默认展示下方 embedPages 中的真实内嵌产品地址（扒自原型站 https://zimchhjs.mh.chaoxing.com/ 岗位能力分析栏目，可直接内嵌、免登录）。
-// 2. 若后续只想放一张图片做演示：把图片放入 public/，并将 embedImage 改为 './文件名.png'，容器会优先显示该图片。
-export const embedPages=[
- {id:'job',title:'岗位地图',src:'https://graph-engine.mh.chaoxing.com/graph-vue/engine/index.html#/graphMode/hierarchyMap?fid=8759&mapId=533801&enc=5d845d037932e8517dc4b6a040629691&wfwfid=8759&websiteId=982048'},
- {id:'learn',title:'学习地图',src:'https://psp-zelda.chaoxing.com/edu-plan-v2/frontv3/learningPathGraph?graphType=0&fid=8759&majorCode=500301&year=2025&type=1&wfwfid=8759&websiteId=982048'},
- {id:'course',title:'课程地图',src:'https://psp-zelda.chaoxing.com/edu-plan-v2/frontv3/courseRelationGraph?fid=8759&majorCode=500301&themeColor=1E7CFF&grade=2025&unh=1&isStopMouseWheel=1&theme=0&enc=fc319f53e81ce006285fabcfed93f672'},
- {id:'major',title:'专业群图谱',src:'https://graph-engine.mh.chaoxing.com/graph-vue/engine/index.html#/graphMode/hierarchyMap?fid=8759&mapId=1682142&enc=43235bf344514ad7cb5049b4f487f576&isNotProxy=true&wfwfid=8759&websiteId=982048'}
+// 内嵌模块配置（每个元素在页面上渲染为一个独立的内嵌模块区块，标题使用对应的模块名）：
+// id: 页面锚点（第一项 sEmbed 对应顶部导航「图谱与地图」）；title: 模块标题；en: 英文小标；src: 内嵌网页地址；image: 若临时想放图片演示，填 './文件名.png' 即可优先显示图片。
+export const embedSections=[
+ {id:'sEmbed',title:'岗位图谱',en:'POSITION GRAPH',src:'https://graph-engine.mh.chaoxing.com/graph-vue/engine/index.html#/graphMode/hierarchyMap?fid=8759&mapId=533801&enc=5d845d037932e8517dc4b6a040629691&wfwfid=8759&websiteId=982048',image:''},
+ {id:'sAbility',title:'能力图谱',en:'ABILITY GRAPH',src:'https://psp-zelda.chaoxing.com/edu-plan-v2/frontv3/learningPathGraph?graphType=0&fid=8759&majorCode=500301&year=2025&type=1&wfwfid=8759&websiteId=982048',image:''},
+ {id:'sCourseMap',title:'课程地图',en:'COURSE MAP',src:'https://psp-zelda.chaoxing.com/edu-plan-v2/frontv3/courseRelationGraph?fid=8759&majorCode=500301&themeColor=1E7CFF&grade=2025&unh=1&isStopMouseWheel=1&theme=0&enc=fc319f53e81ce006285fabcfed93f672',image:''},
+ {id:'sCourseGraph',title:'课程图谱',en:'COURSE GRAPH',src:'https://mooc2-ans.chaoxing.com/topic-ans/knowgraph/index.html#/knowledgeMap/frameKnowledgeGraph?courseid=260248682&enc=21309be01a4e7aa1333919a0ec115f18&timeStamp=1798525581762&previewMode=1&hideHead=1&modeType=1&unh=1&theme=0&isStopMouseWheel=1&themeColor=1E7CFF',image:''}
 ]
-// 备用内嵌地址（如需要可加入上方 embedPages）：校级 3D 专业知识图谱
-// https://psp-zelda.chaoxing.com/edu-plan-v2/frontv3/3dSchoolGraph?fid=8759&maorCode=500301K&year=2025&enc=13bb071dd47d719c047bcb534ba0cdb6
-export const embedImage=''
+// 备用内嵌地址（如需替换上面某项的 src 即可）：
+// 专业群图谱：https://graph-engine.mh.chaoxing.com/graph-vue/engine/index.html#/graphMode/hierarchyMap?fid=8759&mapId=1682142&enc=43235bf344514ad7cb5049b4f487f576&isNotProxy=true&wfwfid=8759&websiteId=982048
+// 校级 3D 专业知识图谱：https://psp-zelda.chaoxing.com/edu-plan-v2/frontv3/3dSchoolGraph?fid=8759&maorCode=500301K&year=2025&enc=13bb071dd47d719c047bcb534ba0cdb6

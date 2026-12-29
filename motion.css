@@ -127,3 +127,4 @@
 }
 .em-tabs button{transition:background .2s,color .2s,transform 200ms var(--ease-spring)}
 .em-tabs button:hover{transform:translateY(-2px)}
+.v4-header.solid .vh-nav button:not(.on):hover{background:#eef6ff;color:#0075fa}

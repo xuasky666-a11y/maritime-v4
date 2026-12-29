@@ -4,7 +4,7 @@ import {ArrowUpRight,ArrowRight,ArrowUp,ChevronRight,ChevronLeft,ChevronsDown,Sp
 import {majors,sim} from './data'
 import {courses,profiles,jobs,cruiseLibrary} from './content'
 import {labs,baseReport} from './labs'
-import {experimentUrls,embedPages,embedImage} from './embed'
+import {experimentUrls,embedSections} from './embed'
 import {useRollNumber} from './useRollNumber'
 import {featuredCourses,courseIntro,courseHours,courseCredits,aiAgents,hotTags,overviewMarkers,routePositions} from './home-v4'
 
@@ -39,7 +39,7 @@ function spy(){
  solid.value=scrollY>40
  let curId='s0'
  document.querySelectorAll('.v4-main > section').forEach(sec=>{if(sec.getBoundingClientRect().top<=Math.max(innerHeight*0.35,180))curId=sec.id})
- if(curId==='sKg'||curId==='sAi'){active.value=6;return}
+ if(['sAbility','sCourseMap','sCourseGraph','sKg','sAi'].includes(curId)){active.value=6;return}
  const i=navTargets.indexOf(curId)
  if(i>=0)active.value=i
 }
@@ -98,9 +98,6 @@ const kgLayers=[
 ]
 function tagStyle(t){return {left:(t.x-20)+'px',top:(t.y-73)+'px',width:t.w+'px',height:t.h+'px',opacity:t.op??1,padding:'0 '+t.px+'px',gap:t.gap+'px'}}
 
-const embedTab=ref(0),visitedEmbeds=ref([0])
-const currentEmbed=computed(()=>embedPages[embedTab.value]||null)
-function chooseEmbed(i){if(!visitedEmbeds.value.includes(i))visitedEmbeds.value=[...visitedEmbeds.value,i];embedTab.value=i}
 const labIdx=ref(0),labExpand=ref(false)
 const labDetail=computed(()=>labs[labIdx.value])
 const labSummaries=[
@@ -140,11 +137,11 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
 <template>
 <header v-show="!lab" class="v4-header" :class="{solid:solid||menu}">
  <i class="vh-topline"></i>
- <a class="vh-logo" href="#s0" @click.prevent="goSection('s0')"><img :src="asset('@design/logo-white.png')" alt="浙江国际海运职业技术学院"></a>
+ <a class="vh-logo" href="#s0" @click.prevent="goSection('s0')"><img :src="solid ? asset('@design/logo-dark-lg.png') : asset('@design/logo-white.png')" alt="浙江国际海运职业技术学院"></a>
  <nav class="vh-nav" :class="{show:menu}"><button v-for="(v,i) in nav" :key="v" :class="{on:active===i}" @click="goNav(i)">{{v}}</button></nav>
  <div class="vh-user" @click.stop="userMenu=!userMenu">
   <img class="vh-avatar" :src="asset('@design/avatar.jpg')" alt="用户头像">
-  <div class="vh-utext"><span>张文杰</span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5.2h8L7 9.2z" fill="rgba(255,255,255,0.6)"/></svg></div>
+  <div class="vh-utext"><span>张文杰</span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5.2h8L7 9.2z" :fill="solid ? 'rgba(38,71,116,0.6)' : 'rgba(255,255,255,0.6)'"/></svg></div>
   <div class="vh-drop" v-if="userMenu" @click.stop>
    <button @click="ask('')">我的智能问答记录</button>
    <button @click="open('数据口径与来源')">数据口径与来源说明</button>
@@ -354,25 +351,21 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
   </div>
  </section>
 
- <!-- 内嵌网页模块（嵌入原型站的真实岗位/学习/课程地图与专业群图谱） -->
- <section id="sEmbed" class="v4-sec em-sec">
-  <div class="sec-inner">
-   <div class="sec-head">
-    <div class="sec-mark"><img class="sec-bi" :src="asset('@design/brand-icon.svg')" alt=""><div class="sec-en">CLUSTER OVERVIEW</div><h2>内嵌网页模块</h2></div>
-    <button class="sec-more" @click="open('内嵌网页预览')">查看更多<ChevronRight :size="16"/></button>
+ <!-- 4 个独立的内嵌图谱/地图模块（标题使用对应正确名称） -->
+ <template v-for="sec in embedSections" :key="sec.id">
+  <section :id="sec.id" class="v4-sec em-sec">
+   <div class="sec-inner">
+    <div class="sec-head">
+     <div class="sec-mark"><img class="sec-bi" :src="asset('@design/brand-icon.svg')" alt=""><div class="sec-en">{{sec.en}}</div><h2>{{sec.title}}</h2></div>
+     <a class="sec-more" :href="sec.src" target="_blank" rel="noopener">查看更多<ChevronRight :size="16"/></a>
+    </div>
+    <div class="em-box">
+     <img v-if="sec.image" class="em-demo-img" :src="sec.image" alt="">
+     <iframe v-else :src="sec.src" :title="sec.title" class="em-single-iframe" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    </div>
    </div>
-   <div class="em-box">
-    <img v-if="embedImage" class="em-demo-img" :src="embedImage" alt="内嵌网页演示图">
-    <template v-else>
-     <div class="em-bar">
-      <div class="em-tabs"><button v-for="(p,i) in embedPages" :key="p.id" :class="{on:embedTab===i}" @click="chooseEmbed(i)">{{p.title}}</button></div>
-      <a v-if="currentEmbed" class="em-ext" :href="currentEmbed.src" target="_blank" rel="noopener">在新窗口打开<ArrowUpRight :size="15"/></a>
-     </div>
-     <div class="em-stage"><template v-for="(p,i) in embedPages" :key="p.id"><iframe v-if="visitedEmbeds.includes(i)" v-show="embedTab===i" :src="p.src" :title="p.title" class="em-live-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></template></div>
-    </template>
-   </div>
-  </div>
- </section>
+  </section>
+ </template>
 
  <!-- M08 知识图谱 -->
  <section id="sKg" class="v4-sec kg-sec">
@@ -483,7 +476,6 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
   <p v-else class="empty">没有找到匹配课程</p>
   <div class="pager" v-if="pages>1"><button @click="page--" :disabled="!page">‹</button><button v-for="i in pages" :key="i" @click="page=i-1" :class="{chosen:page===i-1}">{{i}}</button><button @click="page++" :disabled="page===pages-1">›</button></div>
  </div>
- <div v-else-if="mode==='内嵌网页预览'" class="embed-preview-blank"><img v-if="embedImage" :src="embedImage" alt="内嵌网页演示图"><iframe v-else-if="currentEmbed" :key="'dlg-'+currentEmbed.id" :src="currentEmbed.src" :title="currentEmbed.title+'预览'" style="width:100%;height:70vh;border:0;display:block" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></div>
  <img v-else-if="mode==='知识图谱大图预览'" :src="asset('@design/kg-main.png')" style="width:100%;display:block" alt="知识图谱大图">
  <div v-else-if="mode==='岗位路径总览'" class="jobsOverview">
   <div v-for="(p,i) in majors" :key="p.name" class="jo-group"><h4>{{p.name}}</h4><div class="jo-grid"><button v-for="j in jobs.filter(j=>j.major===i)" :key="j.title" @click="openJobFromList(j)"><b>{{j.title}}</b><small>{{j.summary}}</small></button></div></div>
