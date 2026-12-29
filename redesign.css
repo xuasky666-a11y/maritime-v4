@@ -848,3 +848,7 @@ html,body{margin:0;padding:0}
 .ov-ship-img{-webkit-transform:none}
 /* 船体使用去白底透明 PNG，采用正常混合避免非纯白噪点压暗背景 */
 .ov-ship-img{mix-blend-mode:normal}
+
+/* 首屏动态背景视频层（置于静态兜底背景之上、渐进模糊与文字之下） */
+.hero-bg-video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;pointer-events:none;display:block;filter:none!important}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto!important}}

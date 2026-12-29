@@ -176,7 +176,14 @@ try {
       await p.evaluate(() => window.scrollTo(0, 0))
       for (let i = 0; i < expectedNav.length; i++) {
         await p.locator('.vh-nav button').nth(i).click()
-        await p.waitForTimeout(450)
+        // 轮询等待平滑滚动动画停止（最多 2s，连续两次位置变化 <0.5px 视为稳定）
+        let prevY = await p.evaluate(() => window.scrollY)
+        for (let w = 0; w < 20; w++) {
+          await p.waitForTimeout(100)
+          const curY = await p.evaluate(() => window.scrollY)
+          if (Math.abs(curY - prevY) < 0.5 && w >= 1) break
+          prevY = curY
+        }
         const pos = await p.evaluate(id => {
           const top = document.getElementById(id).getBoundingClientRect().top
           const hBottom = document.querySelector('.v4-header').getBoundingClientRect().bottom

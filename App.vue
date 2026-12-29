@@ -148,6 +148,19 @@ function labCourse(){
 }
 onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
 
+// 首屏动态背景视频：显式确保静音属性后自动循环播放（遵循减少动态偏好）
+const heroVideoRef=ref(null)
+onMounted(()=>{
+ nextTick(()=>{
+  const v=heroVideoRef.value
+  if(!v)return
+  v.muted=true;v.defaultMuted=true
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if(reduce){v.removeAttribute('autoplay');v.pause();v.currentTime=0}
+  else{const p=v.play();if(p&&p.catch)p.catch(()=>{})}
+ })
+})
+
 // 1. 所有模块进入视口出现动效（原生 IntersectionObserver，仅播一次，动画结束 transform 归零）
 let revealObserver=null
 onMounted(()=>{
@@ -221,6 +234,7 @@ function onShipLeave(){
 <main v-show="!lab" class="v4-main" @click="userMenu=false">
  <!-- M01 首屏 -->
  <section id="s0" class="v4-hero" :style="{backgroundImage:'url('+asset('@design/hero-bg.jpg')+')'}">
+  <video ref="heroVideoRef" class="hero-bg-video" :src="asset('@design/hero-bg.mp4')" :poster="asset('@design/hero-bg.jpg')" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
   <div class="hero-frost"></div>
   <div class="hero-inner">
    <div class="hero-left">
