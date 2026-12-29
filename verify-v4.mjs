@@ -326,6 +326,32 @@ try {
   assert.deepEqual(mErr, [], '非减少动态模式下主站出现运行错误')
   await bm.close()
   console.log('非减少动态模式：模块出现动效与船头视差吸附交互验证通过')
+
+  // 验证 PC 等比缩放与移动端保持不变
+  const pcP = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+  await pcP.goto(url, { waitUntil: 'domcontentloaded' })
+  await pcP.waitForTimeout(300)
+  const pcState = await pcP.evaluate(() => ({
+    on: document.documentElement.classList.contains('pc-scale-on'),
+    narrowDisabled: document.getElementById('narrow-responsive-css').disabled,
+    transform: document.querySelector('.pc-scale-stage').style.transform,
+    scrollW: document.documentElement.scrollWidth
+  }))
+  assert.ok(pcState.on && pcState.narrowDisabled && pcState.transform.includes('0.75'), `1440 PC 等比缩放未正确启用: ${JSON.stringify(pcState)}`)
+  assert.ok(pcState.scrollW <= 1440, `1440 PC 出现横向溢出: ${pcState.scrollW}`)
+  await pcP.close()
+
+  const mbP = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  await mbP.goto(url, { waitUntil: 'domcontentloaded' })
+  await mbP.waitForTimeout(300)
+  const mbState = await mbP.evaluate(() => ({
+    on: document.documentElement.classList.contains('pc-scale-on'),
+    narrowDisabled: document.getElementById('narrow-responsive-css').disabled,
+    transform: document.querySelector('.pc-scale-stage').style.transform
+  }))
+  assert.ok(!mbState.on && !mbState.narrowDisabled && !mbState.transform, `移动端应保持原自适应不缩放: ${JSON.stringify(mbState)}`)
+  await mbP.close()
+  console.log('PC 等比缩放（1440）与移动端原样（390）断言验证通过')
 } finally {
   await browser.close()
 }

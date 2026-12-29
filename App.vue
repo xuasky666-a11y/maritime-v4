@@ -45,7 +45,28 @@ function spy(){
 }
 onMounted(()=>{spy();window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(spy)}},{passive:true})})
 
-function goSection(id){menu.value=false;userMenu.value=false;nextTick(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}))}
+function goSection(id){
+ menu.value=false;userMenu.value=false
+ nextTick(()=>{
+  const el=document.getElementById(id)
+  if(!el)return
+  let top=0
+  if(id!=='s0'){
+   const wrap=pcWrapRef.value,stage=pcStageRef.value
+   const scaleOn=document.documentElement.classList.contains('pc-scale-on')
+   const s=scaleOn?window.innerWidth/1920:1
+   const hbSolid=100*s // 吸顶后 header 的视觉高度
+   if(scaleOn&&wrap&&stage){
+    const wrapDocTop=wrap.getBoundingClientRect().top+window.scrollY
+    top=wrapDocTop+(el.getBoundingClientRect().top-stage.getBoundingClientRect().top)-hbSolid
+   }else{
+    top=window.scrollY+el.getBoundingClientRect().top-hbSolid
+   }
+  }
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({top:Math.max(0,top),behavior:reduce?'instant':'smooth'})
+ })
+}
 function goNav(i){active.value=i;goSection(navTargets[i])}
 function select(i){idx.value=(i+4)%4;metric.value=0;tab.value=0}
 
@@ -278,6 +299,45 @@ onUnmounted(()=>{
  window.removeEventListener('wheel',onWheelSmooth)
  window.removeEventListener('scroll',onNativeScrollSync)
 })
+
+// PC 端整页等比缩放（>=768px 按 1920 设计稿整体缩放，<768px 移动端保持原自适应不变）
+const pcWrapRef=ref(null),pcStageRef=ref(null)
+let pcRo=null,pcRaf=0
+function applyPcScale(){
+ const w=window.innerWidth
+ const isPc=w>=768
+ document.documentElement.classList.toggle('pc-scale-on',isPc)
+ const narrowStyle=document.getElementById('narrow-responsive-css')
+ if(narrowStyle)narrowStyle.disabled=isPc
+ const stage=pcStageRef.value,wrap=pcWrapRef.value,header=document.querySelector('.v4-header')
+ if(!isPc){
+  if(stage){stage.style.transform='';stage.style.width=''}
+  if(wrap){wrap.style.height='';wrap.style.overflow=''}
+  if(header)header.style.transform=''
+  return
+ }
+ const s=w/1920
+ if(stage){stage.style.width='1920px';stage.style.transform=s===1?'none':`scale(${s})`}
+ if(header){header.style.width='1920px';header.style.transform=s===1?'none':`scale(${s})`}
+ if(wrap){
+  wrap.style.height=Math.round(stage?stage.offsetHeight*s:0)+'px'
+  wrap.style.overflow='hidden'
+ }
+}
+onMounted(()=>{
+ applyPcScale()
+ window.addEventListener('resize',applyPcScale,{passive:true})
+ if('ResizeObserver' in window&&pcStageRef.value){
+  pcRo=new ResizeObserver(()=>{if(document.documentElement.classList.contains('pc-scale-on'))applyPcScale()})
+  pcRo.observe(pcStageRef.value)
+ }
+ // 图片或字库加载完成后兜底重算一次高度
+ document.fonts?.ready?.then(()=>applyPcScale())
+})
+onUnmounted(()=>{
+ if(pcRo)pcRo.disconnect()
+ window.removeEventListener('resize',applyPcScale)
+})
 </script>
 
 <template>
@@ -295,6 +355,7 @@ onUnmounted(()=>{
  <button class="vh-menu-btn" @click="menu=!menu" aria-label="导航菜单"><Menu v-if="!menu"/><X v-else/></button>
 </header>
 
+<div ref="pcWrapRef" class="pc-scale-wrap"><div ref="pcStageRef" class="pc-scale-stage">
 <main v-show="!lab" class="v4-main" @click="userMenu=false">
  <!-- M01 首屏 -->
  <section id="s0" class="v4-hero" :style="{backgroundImage:'url('+asset('@design/hero-bg.jpg')+')'}">
@@ -567,6 +628,8 @@ onUnmounted(()=>{
 <button v-if="!lab" class="v4-float" @click="ask('')" aria-label="小航助手"><img :src="asset('@design/bot-3d.png')" alt="小航"></button>
 
 <!-- 实训独立练习页（保留原有完整逻辑） -->
+</div></div>
+
 <main v-if="lab" class="labPage"><div class="wrap">
  <a href="#s5" class="backLab"><ChevronLeft :size="18"/>返回实训基地</a>
  <div class="labHeading"><div><small>{{lab.area}}　/　网页操作演示</small><h1 id="labTitle" tabindex="-1">{{lab.title}}</h1><p>{{lab.objective}}</p></div><a :href="lab.source" target="_blank" class="plain">{{lab.sourceLabel}}<ArrowUpRight/></a></div>
