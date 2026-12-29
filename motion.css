@@ -126,3 +126,6 @@
 .em-tabs button{transition:background .2s,color .2s,transform 200ms var(--ease-spring)}
 .em-tabs button:hover{transform:translateY(-2px)}
 .v4-header.solid .vh-nav button:not(.on):hover{background:#eef6ff;color:#0075fa}
+/* 课程封面默认放大遮挡底部浅色余量，悬停适度放大 */
+.cs-cover img{transform:scale(1.12);transform-origin:center 45%;transition:transform 400ms var(--ease-out-expo)}
+.cs-card:hover .cs-cover img{transform:scale(1.18)}

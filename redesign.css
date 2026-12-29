@@ -746,3 +746,63 @@ html,body{margin:0;padding:0}
 /* 虚拟仿真成品背景已含原稿遮罩与模糊，不再二次叠加 */
 .vb2-mask{display:none}
 .vb2-core-r p.clamp{-webkit-line-clamp:6}
+
+/* ================= 本轮契约精修（统计间距/专业建设/课程封面/海图/实训选中态/吸顶100px） ================= */
+/* 1. 顶部导航：默认 120px，下滑吸顶 100px */
+.v4-header{transition:background .25s ease,height .25s ease,box-shadow .25s ease}
+.v4-header.solid{height:100px}
+
+/* 2. 首屏下方 4 个统计数据间距与对齐 */
+.hero-stats{padding:0;gap:80px;align-items:center;justify-content:flex-start;top:849px;width:1600px}
+.hs-item{width:279.25px;gap:24px;height:71px}
+.hs-main{width:219.25px;gap:20px;flex:none}
+.hs-circle{width:36px;height:36px;background:#0e4c84;color:rgba(255,255,255,0.55);flex:none}
+
+/* 3. 专业建设：封面 + 编号与二级信息标签、右侧悬停预览大图 */
+.pb-overview{height:301px;gap:24px}
+.pb-head{height:78px;gap:24px;display:flex;align-items:center}
+.pb-cover{width:130px;height:78px;border-radius:12px;object-fit:cover;display:block;flex:none}
+.pb-htxt{display:flex;flex-direction:column;justify-content:center;gap:8px;flex:1;min-width:0}
+.pb-title-line{display:flex;align-items:center;gap:16px;height:39px}
+.pb-htxt h3{margin:0;font:700 28px/39.2px var(--font-aph);color:rgba(0,0,0,0.9);white-space:nowrap}
+.pb-code{font:400 14px/19.6px var(--font-aph);color:#316fcc;white-space:nowrap}
+.pb-tags{display:flex;align-items:center;gap:12px;height:28px}
+.pb-tags span{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:4px 8px;box-sizing:border-box;border-radius:8px;border:1px solid #dfe9f2;background:#fff;font:400 14px/19.6px var(--font-aph);color:#495d7a;white-space:nowrap}
+.pb-more-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:106px;height:38px;padding:9px 16px 9px 20px;box-sizing:border-box;border-radius:48px;background:#fff;border:1px solid #e1ebfa;font:500 14px/19.6px var(--font-aph);color:#375e99;white-space:nowrap;flex:none;margin-left:auto}
+.pb-more-btn svg{color:rgba(55,94,153,0.7)}
+.pb-metrics{height:94px;padding:18px 30px;box-sizing:border-box}
+.pb-right{background:linear-gradient(180deg,#d4e8fc 0%,#e5f4ff 100%)}
+.pb-fig{border-radius:20px;background:#fff;border:1px solid #fff;overflow:hidden}
+.pb-fig img{width:100%;height:100%;object-fit:contain;display:block}
+.pb-links4{grid-template-columns:repeat(2,270px);grid-template-rows:100px 100px;column-gap:20px;row-gap:20px;justify-content:start}
+.pb-links4 .pb-lk{width:270px;height:100px;box-sizing:border-box;border:2px solid #fff;border-radius:20px;background:rgba(255,255,255,0.8);padding:20px;display:flex;align-items:center;gap:16px;text-decoration:none;color:rgba(0,0,0,0.8);transition:transform .25s cubic-bezier(0.16,1,0.3,1),border-color .2s,background .2s}
+.pb-links4 .pb-lk:hover,.pb-links4 .pb-lk.hovering{border-color:#0081e5;background:rgba(255,255,255,0.95);transform:translateY(-2px)}
+.pb-links4 .pb-lk:hover .pb-lkt span,.pb-links4 .pb-lk.hovering .pb-lkt span{color:#0081e5}
+.pb-links4 .pb-lk:hover .pb-lkt svg,.pb-links4 .pb-lk.hovering .pb-lkt svg{color:#0081e5}
+
+/* 4. 课程封面放大遮挡并置顶白色内容卡（杜绝左下白块露出） */
+.cs-cover{background:#9cc4e4;z-index:1}
+.cs-body{z-index:2}
+
+/* 5. 岗位海图：蓝色粗航道线 + 定位图钉 */
+.route-line-img{position:absolute;left:0;top:43.21px;width:1031.52px;height:100.8px;pointer-events:none;display:block;z-index:1}
+.cp2-station{position:absolute;width:190px;height:100px;padding:0;background:transparent;border:0;display:block;z-index:3;cursor:pointer}
+.cp2-station .pin-pic{position:absolute;left:0;top:0;width:90px;height:90px;display:block;pointer-events:none;transition:transform .25s cubic-bezier(0.16,1,0.3,1),filter .25s}
+.cp2-station .st-tag{position:absolute;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;box-sizing:border-box;background:#f7fdff;border:1px solid #aed3dd;border-radius:8px;padding:4px 12px;font:700 14px/21px var(--font-aph);color:#113866;pointer-events:none}
+.cp2-station.on .st-tag{background:#0077ff;border-color:#0077ff;border-radius:10px;padding:6px 16px;font:900 15px/22.5px var(--font-aph);color:#fff}
+.cp2-station:hover .pin-pic{transform:translateY(-4px)}
+.cp2-station.on .pin-pic{filter:drop-shadow(0 6px 12px rgba(0,119,255,0.28))}
+
+/* 6. 实训下方 4 张小卡选中态（按稿：原底色 + 半透蓝细边 + 亮蓝粗体字） */
+.vb2-tab{border:2px solid transparent;background:rgba(0,0,0,0.4)}
+.vb2-tab:hover{background:rgba(0,0,0,0.45)}
+.vb2-tab span{font:500 22px/31px var(--font-aph);color:#fff}
+.vb2-tab.on{background:rgba(0,0,0,0.4);border-color:rgba(0,140,255,0.5)}
+.vb2-tab.on span{color:#008cff;font-weight:700}
+
+/* 窄屏下专业建设标签自动换行防溢出 */
+@media (max-width: 1100px){
+  .pb-tags{flex-wrap:wrap;height:auto}
+  .pb-head{height:auto;flex-wrap:wrap}
+  .pb-more-btn{margin-left:0}
+}

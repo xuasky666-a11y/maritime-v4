@@ -6,7 +6,7 @@ import {courses,profiles,jobs,cruiseLibrary} from './content'
 import {labs,baseReport} from './labs'
 import {experimentUrls,embedSections} from './embed'
 import {useRollNumber} from './useRollNumber'
-import {featuredCourses,courseIntro,courseHours,courseCredits,aiAgents,hotTags,overviewMarkers,routePositions} from './home-v4'
+import {featuredCourses,courseIntro,courseHours,courseCredits,aiAgents,overviewMarkers} from './home-v4'
 
 const nav=['首页','专业群概况','专业建设','课程建设','岗位学习路径','虚拟仿真','图谱与地图']
 const navTargets=['s0','s1','s2','s3','s4','s5','sEmbed']
@@ -39,7 +39,7 @@ function spy(){
  solid.value=scrollY>40
  let curId='s0'
  document.querySelectorAll('.v4-main > section').forEach(sec=>{if(sec.getBoundingClientRect().top<=Math.max(innerHeight*0.35,180))curId=sec.id})
- if(['sAbility','sCourseMap','sCourseGraph','sKg','sAi'].includes(curId)){active.value=6;return}
+ if(['sAbility','sCourseMap','sCourseGraph','sAi'].includes(curId)){active.value=6;return}
  const i=navTargets.indexOf(curId)
  if(i>=0)active.value=i
 }
@@ -100,13 +100,16 @@ const stageCourseList=computed(()=>{
  return out
 })
 
-const kgLayers=[
- {title:'能力模型',sub:'能力：5',color:'#496cf5',tx:343.7,ty:28.1,lx:255.7,ly:38},
- {title:'问题模型',sub:'问题：60',color:'#925cff',tx:323.7,ty:85.1,lx:235.7,ly:94},
- {title:'知识模型',sub:'知识点：124',color:'#00cccc',tx:303.7,ty:142.1,lx:215.7,ly:150},
- {title:'AI知识库',sub:'资源总数：953',color:'#32b1fa',tx:283.7,ty:199.1,lx:195.7,ly:206}
-]
-function tagStyle(t){return {left:(t.x-20)+'px',top:(t.y-73)+'px',width:t.w+'px',height:t.h+'px',opacity:t.op??1,padding:'0 '+t.px+'px',gap:t.gap+'px'}}
+// 专业建设：封面与右侧悬停预览大图配置
+const pbCovers=['@design/major-cover.png','@design/course-cover-2.jpg','@design/course-cover-3.jpg','@design/course-cover-5.jpg']
+const pbTags=['2025 级','中高职一体化','五年制']
+const portalImgs=['@design/portal-preview-1.png','@design/portal-preview-2.jpg','@design/portal-preview-3.jpg','@design/portal-preview-4.jpg']
+const portalThumbs=['@design/portal-thumb-1.png','@design/portal-thumb-2.png','@design/portal-thumb-3.png','@design/portal-thumb-4.png']
+const portalHover=ref(-1)
+const currentPortalSrc=computed(()=>asset(portalImgs[portalHover.value>=0?portalHover.value:0]))
+// 海图 4 站点定位图钉与标签位置（按最新 Figma 1260×184 契约）
+const pinImgs=['@design/pin-1.png','@design/pin-2.png','@design/pin-3.png','@design/pin-4.png']
+const stationBoxes=[{left:170,top:62.23,tx:71.2,ty:64.27},{left:433,top:28.54,tx:80,ty:60.4},{left:733,top:38.66,tx:71.2,ty:64.38},{left:988,top:45.5,tx:73.25,ty:60.46}]
 
 const labIdx=ref(0),labExpand=ref(false)
 const labDetail=computed(()=>labs[labIdx.value])
@@ -236,7 +239,7 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
    <div class="pb-box">
     <div class="pb-left">
      <div class="pb-overview">
-      <div class="pb-head"><img class="pb-sicon" :src="asset('@design/ship-wheel-box.png')" alt=""><div class="pb-htxt"><h3>{{m.name}}专业</h3><small>{{m.code}}　/　{{m.year}}</small></div></div>
+      <div class="pb-head"><img class="pb-cover" :src="asset(pbCovers[idx])" alt=""><div class="pb-htxt"><div class="pb-title-line"><h3>{{m.name}}专业</h3><span class="pb-code">{{String(m.code).startsWith('#')?m.code:'# '+m.code}}</span></div><div class="pb-tags"><span v-for="t in pbTags" :key="t">{{t}}</span></div></div><button type="button" class="pb-more-btn" @click="open('专业群建设架构')">查看更多<ChevronRight :size="12"/></button></div>
       <p class="pb-intro">{{introText}}</p>
       <div class="pb-metrics">
        <div class="pb-metric" v-for="([label,icon,value,unit]) in programMetrics" :key="label"><div class="pm-lbl"><component :is="icon" :size="18"/><small>{{label}}</small></div><div class="pm-val"><strong>{{value}}</strong><em>{{unit}}</em></div></div>
@@ -253,12 +256,12 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
      </div>
     </div>
     <div class="pb-right">
-     <div class="pb-fig"><img :src="asset(m.pic)" :alt="m.caption"></div>
+     <div class="pb-fig"><img :src="currentPortalSrc" alt="专业入口预览图"></div>
      <div class="pb-links4">
-      <a class="pb-lk" :href="m.url" target="_blank"><img :src="asset(m.pic)" alt=""><div class="pb-lkt"><span>专业门户</span><ChevronRight :size="16"/></div></a>
-      <button class="pb-lk" @click="goSection('sEmbed')"><img :src="asset('@design/thumb-program.png')" alt=""><div class="pb-lkt"><span>专业图谱</span><ChevronRight :size="16"/></div></button>
-      <button class="pb-lk" @click="goSection('sKg')"><img :src="asset('@design/thumb-knowledge.png')" alt=""><div class="pb-lkt"><span>知识图谱</span><ChevronRight :size="16"/></div></button>
-      <button class="pb-lk" @click="goSection('s4')"><img :src="asset('@design/thumb-job.png')" alt=""><div class="pb-lkt"><span>岗位图谱</span><ChevronRight :size="16"/></div></button>
+      <a class="pb-lk" :class="{hovering:portalHover===0}" :href="m.url" target="_blank" @mouseenter="portalHover=0" @mouseleave="portalHover=-1"><img :src="asset(portalThumbs[0])" alt=""><div class="pb-lkt"><span>专业门户</span><ChevronRight :size="16"/></div></a>
+      <button class="pb-lk" type="button" :class="{hovering:portalHover===1}" @mouseenter="portalHover=1" @mouseleave="portalHover=-1" @click="goSection('sEmbed')"><img :src="asset(portalThumbs[1])" alt=""><div class="pb-lkt"><span>专业图谱</span><ChevronRight :size="16"/></div></button>
+      <button class="pb-lk" type="button" :class="{hovering:portalHover===2}" @mouseenter="portalHover=2" @mouseleave="portalHover=-1" @click="goSection('sCourseGraph')"><img :src="asset(portalThumbs[2])" alt=""><div class="pb-lkt"><span>知识图谱</span><ChevronRight :size="16"/></div></button>
+      <button class="pb-lk" type="button" :class="{hovering:portalHover===3}" @mouseenter="portalHover=3" @mouseleave="portalHover=-1" @click="goSection('s4')"><img :src="asset(portalThumbs[3])" alt=""><div class="pb-lkt"><span>岗位图谱</span><ChevronRight :size="16"/></div></button>
      </div>
     </div>
    </div>
@@ -306,8 +309,9 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
        <div class="cp-tinfo"><h3>{{job.title}}</h3><p>{{job.summary}}</p></div>
        <button class="cp-plan-btn" @click="showPlan(job.major)">查看培养方案<ArrowUpRight :size="18"/></button>
       </div>
-      <div class="cp2-chart" :style="{backgroundImage:'url('+asset('@design/route-map.png')+')'}">
-       <button v-for="(s,i) in job.stages.slice(0,4)" :key="i" class="cp2-station" :style="{left:routePosV4[i].left+'px',top:routePosV4[i].top+'px'}" :class="{on:mapStage===i}" @click="mapStage=i"><i>{{i+1}}</i><b>{{s.name}}</b></button>
+      <div class="cp2-chart" :style="{backgroundImage:'url('+asset('@design/route-map-v5.png')+')'}">
+       <img class="route-line-img" :src="asset('@design/route-line.png')" alt="" aria-hidden="true">
+       <button v-for="(s,i) in job.stages.slice(0,4)" :key="i" class="cp2-station" :style="{left:stationBoxes[i].left+'px',top:stationBoxes[i].top+'px'}" :class="{on:mapStage===i}" @click="mapStage=i"><img class="pin-pic" :src="asset(pinImgs[i])" alt=""><span class="st-tag" :style="{left:stationBoxes[i].tx+'px',top:stationBoxes[i].ty+'px'}">{{s.name}}</span></button>
       </div>
      </div>
      <div class="cp2-detail">
@@ -379,36 +383,6 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
   </section>
  </template>
 
- <!-- M08 知识图谱 -->
- <section id="sKg" class="v4-sec kg-sec">
-  <div class="sec-inner">
-   <div class="sec-head">
-    <div class="sec-mark"><img class="sec-bi" :src="asset('@design/brand-icon.svg')" alt=""><div class="sec-en">CLUSTER OVERVIEW</div><h2>知识图谱</h2></div>
-    <button class="sec-more" @click="open('知识图谱大图预览')">查看更多<ChevronRight :size="16"/></button>
-   </div>
-   <div class="kg-box">
-    <div class="kg-left"><div class="kg-imgbox"><img :src="asset('@design/kg-main.png')" alt="知识图谱概览"></div></div>
-    <div class="kg-right">
-     <div class="kg-structure">
-      <div class="kg-ct"><b>图谱结构</b></div>
-      <div class="kg-pyr-wrap">
-       <img class="kg-pyr" :src="asset('@design/graph-pyramid.svg')" alt="四层图谱结构">
-       <template v-for="l in kgLayers" :key="l.title">
-        <div class="kg-ltxt" :style="{left:l.tx+'px',top:l.ty+'px'}"><b :style="{color:l.color}">{{l.title}}</b><small>{{l.sub}}</small></div>
-        <div class="kg-line" :style="{left:l.lx+'px',top:l.ly+'px'}"><i :style="{borderColor:l.color}"></i><em :style="{background:l.color}"></em></div>
-       </template>
-      </div>
-     </div>
-     <div class="kg-hot">
-      <div class="kg-ct"><b>热门知识点</b></div>
-      <div class="kg-tags-stage">
-       <button v-for="(t,i) in hotTags" :key="i" class="kg-tag" :class="'t-'+t.kind" :style="tagStyle(t)" @click="showCourse(courses[t.cid])"><img :src="asset(t.icon)" :style="{width:t.is+'px',height:t.is+'px'}"><span :style="{fontSize:t.fs+'px'}">{{t.text}}</span></button>
-      </div>
-     </div>
-    </div>
-   </div>
-  </div>
- </section>
 
  <!-- M09 AI资源中心 -->
  <section id="sAi" class="v4-sec ai-sec">

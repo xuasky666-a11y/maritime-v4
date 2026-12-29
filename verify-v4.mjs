@@ -141,13 +141,21 @@ try {
       await p.locator('.v4-main').waitFor({ state: 'visible' })
     }
 
-    // 7. 知识图谱标签与放大预览、AI 资源中心
-    await p.locator('.kg-tag').first().click()
-    await p.locator('dialog[open] .courseReader').waitFor()
-    await closeModal(p)
-    await p.locator('.kg-sec .sec-more').click()
-    await p.locator('dialog[open]').waitFor()
-    await closeModal(p)
+    // 7. 知识图谱独立模块已删除；验证专业建设入口悬停大图切换与 AI 资源中心
+    assert.equal(await p.locator('#sKg').count(), 0, '知识图谱独立模块未删除')
+    if (width === 1920) {
+      await p.locator('#s2').scrollIntoViewIfNeeded()
+      const srcDefault = await p.locator('.pb-fig img').getAttribute('src')
+      await p.locator('.pb-lk').nth(1).hover()
+      await p.waitForTimeout(300)
+      const srcHover = await p.locator('.pb-fig img').getAttribute('src')
+      assert.ok(srcHover && srcHover !== srcDefault, '悬停第 2 个入口后大预览图未切换')
+      const hoverBorder = await p.locator('.pb-lk').nth(1).evaluate(el => getComputedStyle(el).borderTopColor)
+      assert.ok(hoverBorder.includes('0, 129, 229'), `入口悬停描边颜色异常: ${hoverBorder}`)
+      await p.mouse.move(0, 0)
+      await p.waitForTimeout(200)
+      assert.equal(await p.locator('.pb-fig img').getAttribute('src'), srcDefault, '鼠标移开后大预览图未恢复默认')
+    }
     assert.equal(await p.locator('.ai-card').count(), 6)
     await p.locator('.ai-card').first().click()
     await p.locator('dialog[open]').waitFor()
@@ -182,13 +190,14 @@ try {
 
       // 下滑吸顶浅色导航验证：背景浅色、文字深色
       await p.evaluate(() => window.scrollTo(0, 1500))
-      await p.waitForTimeout(300)
+      await p.waitForTimeout(550)
       const solidInfo = await p.locator('.v4-header').evaluate(el => {
         const bg = getComputedStyle(el).backgroundColor
         const btnColor = getComputedStyle(el.querySelectorAll('.vh-nav button')[1]).color
-        return { bg, btnColor, hasSolid: el.classList.contains('solid') }
+        return { bg, btnColor, hasSolid: el.classList.contains('solid'), h: el.getBoundingClientRect().height }
       })
       assert.ok(solidInfo.hasSolid, '滚动后 header 未进入吸顶状态')
+      assert.ok(Math.abs(solidInfo.h - 100) < 1, `吸顶导航高度应为 100px，实际 ${solidInfo.h}`)
       const bgNums = solidInfo.bg.match(/[\d.]+/g).map(Number)
       assert.ok(bgNums[0] > 240 && bgNums[1] > 240 && bgNums[2] > 240, `吸顶导航背景不是浅色: ${solidInfo.bg}`)
       const txtNums = solidInfo.btnColor.match(/[\d.]+/g).map(Number)
@@ -230,7 +239,7 @@ try {
       await p.addStyleTag({ content: 'header.v4-header{position:absolute!important}.v4-float{visibility:hidden!important}*{animation:none!important;transition:none!important}' })
       await p.evaluate(() => window.scrollTo(0, 0))
       await p.waitForTimeout(200)
-      const shots = [['#s1', 'overview'], ['#s2', 'major'], ['#s3', 'courses'], ['#s5', 'labs'], ['#sKg', 'tools']]
+      const shots = [['#s1', 'overview'], ['#s2', 'major'], ['#s3', 'courses'], ['#s5', 'labs'], ['#sAi', 'tools']]
       for (const [sel, name] of shots) await p.locator(sel).screenshot({ path: `preview/${name}${width}.png` })
       if (width === 1920) {
         await p.locator('#s4').screenshot({ path: 'preview/career1920.png' })
