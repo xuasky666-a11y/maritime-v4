@@ -806,3 +806,10 @@ html,body{margin:0;padding:0}
   .pb-head{height:auto;flex-wrap:wrap}
   .pb-more-btn{margin-left:0}
 }
+
+/* 专业建设新预览图尺寸同步（主图高 340，整体主体高 640，模块总高 856） */
+.pb-box{height:640px}
+.pb-left{height:640px}
+.pb-right{height:640px}
+.pb-fig{height:340px}
+.pb-bottom{height:179px;flex:none}
