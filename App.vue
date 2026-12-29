@@ -89,6 +89,16 @@ const job=ref(jobs[0]),mapStage=ref(0)
 const jobStage=computed(()=>job.value.stages[mapStage.value]||job.value.stages[0])
 function chooseJob(j){job.value=j;mapStage.value=0}
 function openJobFromList(j){chooseJob(j);dialog.value.close();nextTick(()=>goSection('s4'))}
+// 最新 Figma 1260×184 海图 4 个站点容器位置（相对海图容器左上角）
+const routePosV4=[{left:86.25,top:76},{left:445.75,top:40},{left:781.25,top:80},{left:1104.75,top:44}]
+// 进入关联课程：当前站核心课程优先，不足 4 门时按岗位学习顺序补充未出现的真实课程，避免原稿复制占位造成的重复
+const stageCourseList=computed(()=>{
+ const seen=new Set(),out=[]
+ for(const list of [jobStage.value.courses,...job.value.stages.map(s=>s.courses)]){
+  for(const c of list){if(c&&!seen.has(c.id)){seen.add(c.id);out.push(c);if(out.length>=4)return out}}
+ }
+ return out
+})
 
 const kgLayers=[
  {title:'能力模型',sub:'能力：5',color:'#496cf5',tx:343.7,ty:28.1,lx:255.7,ly:38},
@@ -101,12 +111,14 @@ function tagStyle(t){return {left:(t.x-20)+'px',top:(t.y-73)+'px',width:t.w+'px'
 const labIdx=ref(0),labExpand=ref(false)
 const labDetail=computed(()=>labs[labIdx.value])
 const labSummaries=[
- '依托国家级现代航运虚拟仿真实训基地，本实训面向航海技术专业航线设计与值班复核场景。学生基于电子海图模拟系统，比对计划航线与船舶实际回放轨迹，定位航段偏离并标记异常信息。通过航点核对、异常标记与复盘结论三步递进任务，训练严谨的数据比对意识与航行记录规范，坚持先取证再判断，为电子海图显示与信息系统等后续课程学习打下坚实基础。',
- '依托国家级现代航运虚拟仿真实训基地，本实训面向轮机工程技术专业机舱值班与设备巡检场景。学生阅读模拟机舱连续三次巡检记录，观察冷却读数等关键参数的变化趋势，保留时间序列与指标信息，完成跨班次交接复核。通过读趋势、选记录、交接复核三步任务，训练机舱数据解读与规范交接能力，为船舶柴油机与轮机维护等核心课程学习建立直观认知。',
- '依托国家级现代航运虚拟仿真实训基地，本实训面向船舶电子电气技术专业通信导航运维场景。学生综合面板供电指示、终端本地自检与链路状态回放记录，逐条梳理告警线索并对照时间戳定位异常时段，编写客观准确的告警摘要。通过识别线索、对照记录与摘要编写训练，掌握由表及里、证据驱动的故障排查方法，提升通信导航设备运维能力。',
- '依托国家级现代航运虚拟仿真实训基地，本实训面向国际邮轮乘务管理专业前厅接待与客舱协调场景。学生在模拟旅客登轮情境中核对证件与订单信息，协调特殊房型、换舱需求与特殊餐食安排，完成前厅与客舱部门之间的服务交接。通过情境判断与沟通任务，训练跨部门协同、跨文化沟通与服务规范意识，为邮轮前厅服务与管理课程学习做好铺垫。'
+ '依托国家级现代航运虚拟仿真实训基地，本实训面向电子海图显示与信息系统应用及航线复核岗位能力要求，学生基于电子海图模拟系统，比对训练海图计划航线 A→B→C 与船舶实际回放轨迹 A→B→D，在接近真实的值班环境中掌握海图读图、航迹监控与航次计划复核方法。实训按照“核对航点—标记异常—提交记录”三步递进任务展开：首先回放航迹找出计划与实际航向出现分歧的具体航段，随后完整标记并保留计划终点与回放终点的对应信息以便复盘定位，最后依据证据链提交“B 后轨迹与计划存在差异，原因待查”的客观结论，严格区分轨迹偏离现象与未经证实的设备故障原因。全程训练学生严谨的数据比对意识、规范的航行记录习惯与风险预控能力，为电子海图显示与信息系统、船舶定位与导航等后续核心课程学习打下坚实基础。',
+ '依托国家级现代航运虚拟仿真实训基地机舱模拟系统，本实训面向船舶轮机值班与机舱设备巡检岗位能力要求，学生连续阅读 09:00、09:15、09:30 三个时间节点的模拟巡检记录（冷却读数由 72 升至 76 再升至 82），在仿真运行工况中观察关键参数的变化趋势与异常征兆。实训围绕“读趋势—选记录—交接复核”三个核心环节展开：首先准确判断冷却参数呈逐次上升的变化趋势，随后筛选包含时间、指标与完整序列的有效记录而非孤立读数，最后在跨班次交接场景中形成“记录呈上升趋势，需对照设备资料复核”的严谨结论，避免未经证实直接断定故障原因或省略下一次巡检。通过零风险仿真环境训练，学生掌握数据驱动的状态分析与规范化交接流程，为船舶柴油机维护与轮机故障诊断等课程学习建立直观认知。',
+ '依托国家级现代航运虚拟仿真实训基地通信导航实训平台，本实训面向船舶电子电气员日常排故与信号链路维护岗位需求，学生综合观察面板电源指示（持续正常）、终端本地自检（未显示异常）与链路状态回放（下线后未恢复）三类记录，在复杂设备面板信息中剥离干扰、逐条梳理告警线索。实训分为“识别线索—对照记录—编写告警摘要”三步任务：首先锁定“链路回放”这一直接描述当前异常的关键证据，随后利用状态变化时间戳与终端日志及其他事件进行交叉对照以定位异常时段，最后编写“链路异常，供电和自检记录正常”的客观告警摘要，坚持故障根因仍需进一步验证的科学原则。实训着重培养学生由表及里、证据驱动的故障排查思维与标准化记录能力，全面提升船舶通信导航系统运行维护水平。',
+ '依托国家级现代航运虚拟仿真实训基地邮轮乘务模拟舱，本实训面向国际邮轮前厅接待与客舱协调服务岗位场景，学生在旅客提出更换相邻客舱、当前预订有效而可用舱位待核查的真实服务情境中完成全流程服务闭环。实训按照“确认需求—部门交接—记录结果”三步递进展开：接待人员首先核对预订与订单信息、准确确认旅客换舱诉求而不轻率口头承诺，随后由前厅向客舱部门规范提交可用舱位查询并记录回复（而非让旅客自行寻找或参考其他航次结果），在暂未获得明确回复时规范记录为“待核查”状态并向旅客说明后续反馈方式，严禁擅自将原客舱标记为已取消。实训全程贯穿邮轮服务礼仪、跨部门协同沟通与服务风险留痕意识，训练学生在信息不完全条件下规范应对旅客特殊需求的能力，为邮轮前厅服务与管理等课程学习做好铺垫。'
 ]
 const labCoreText=computed(()=>labSummaries[labIdx.value])
+const labIntroText='为深化产教融合、推动校企协同育人，航海技术专业构建了校内外联动的实训基地体系，为专业人才培养提供实践支撑。\n校内实训基地聚焦专业职业能力训练，覆盖理论与实践一体化教学、综合实训、岗位实习等核心环节，既能满足专业日常实训项目开展需求，也可承接职业资格鉴定与社会培训等业务。校外实训基地则承担专业相关课程教学与实践项目实训任务，助力学生对接行业岗位需求。'
+const labIntroPlain='为深化产教融合、推动校企协同育人，航海技术专业构建了校内外联动的实训基地体系，为专业人才培养提供实践支撑。校内实训基地聚焦专业职业能力训练，覆盖理论与实践一体化教学、综合实训、岗位实习等核心环节，既能满足专业日常实训项目开展需求，也可承接职业资格鉴定与社会培训等业务。校外实训基地则承担专业相关课程教学与实践项目实训任务，助力学生对接行业岗位需求。'
 const hasExt=item=>!!experimentUrls[item.id]
 const experimentUrlFor=item=>experimentUrls[item.id]||('#lab/'+item.id)
 
@@ -273,40 +285,44 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
   </div>
  </section>
 
- <!-- M06 岗位学习路径 -->
- <section id="s4" class="v4-sec cp-sec">
+ <!-- M06 岗位学习路径（右侧能力与课程并列展示） -->
+ <section id="s4" class="v4-sec cp-sec cp2-sec">
   <div class="sec-inner">
    <div class="sec-head">
     <div class="sec-mark"><img class="sec-bi" :src="asset('@design/brand-icon.svg')" alt=""><div class="sec-en">CAREER ROUTES</div><h2>岗位学习路径</h2></div>
     <button class="sec-more" @click="open('岗位路径总览')">查看更多<ChevronRight :size="16"/></button>
    </div>
-   <div class="cp-box">
-    <aside class="cp-nav">
+   <div class="cp2-box">
+    <aside class="cp-nav cp2-nav">
      <b class="cp-nav-title">选择岗位</b>
      <div class="cp-group" v-for="(p,i) in majors" :key="p.name">
       <small><component :is="p.icon" :size="15"/>{{p.name}}</small>
       <div class="cp-opts"><button v-for="j in jobs.filter(j=>j.major===i)" :key="j.title" :class="{on:j.title===job.title}" @click="chooseJob(j)">{{j.title}}<ChevronRight :size="14"/></button></div>
      </div>
     </aside>
-    <div class="cp-main">
-     <div class="cp-inner">
-      <div class="cp-head">
-       <div class="cp-title-row">
-        <div class="cp-tinfo"><h3>{{job.title}}</h3><p>{{job.summary}}</p></div>
-        <button class="cp-plan-btn" @click="showPlan(job.major)">查看培养方案<ArrowUpRight :size="18"/></button>
-       </div>
-       <div class="cp-chart" :style="{backgroundImage:'url('+asset('@design/route-map.png')+')'}">
-        <button v-for="(s,i) in job.stages.slice(0,4)" :key="i" class="cp-station" :style="{left:(routePositions[i].left/1280*100)+'%',top:routePositions[i].top+'px',width:routePositions[i].w+'px'}" :class="{on:mapStage===i}" @click="mapStage=i"><i>{{i+1}}</i><b>{{s.name}}</b></button>
-       </div>
+    <div class="cp2-main">
+     <div class="cp2-head">
+      <div class="cp-title-row cp2-trow">
+       <div class="cp-tinfo"><h3>{{job.title}}</h3><p>{{job.summary}}</p></div>
+       <button class="cp-plan-btn" @click="showPlan(job.major)">查看培养方案<ArrowUpRight :size="18"/></button>
       </div>
-      <div class="cp-detail">
-       <div class="cp-dhead">
-        <div class="cp-dtitle"><small>第 {{mapStage+1}} 站</small><h4>{{jobStage.name}}</h4></div>
-        <div class="cp-outcomes"><p><Compass :size="16"/>{{jobStage.skill}}</p><p><Anchor :size="16"/>{{jobStage.task}}</p></div>
+      <div class="cp2-chart" :style="{backgroundImage:'url('+asset('@design/route-map.png')+')'}">
+       <button v-for="(s,i) in job.stages.slice(0,4)" :key="i" class="cp2-station" :style="{left:routePosV4[i].left+'px',top:routePosV4[i].top+'px'}" :class="{on:mapStage===i}" @click="mapStage=i"><i>{{i+1}}</i><b>{{s.name}}</b></button>
+      </div>
+     </div>
+     <div class="cp2-detail">
+      <div class="cp2-dtitle"><i>{{mapStage+1}}</i><h4>第{{mapStage+1}}站 {{jobStage.name}}</h4></div>
+      <div class="cp2-cols">
+       <div class="cp2-col-skill">
+        <b class="cp2-ct">所需具备能力</b>
+        <div class="cp2-skillbox">
+         <p class="cp2-sline"><Compass :size="16" class="ic1"/><span>{{jobStage.skill}}</span></p>
+         <p class="cp2-sline"><Anchor :size="16" class="ic2"/><span>{{jobStage.task}}</span></p>
+        </div>
        </div>
-       <div class="cp-courses">
-        <b>进入关联课程</b>
-        <div class="cp-clist"><button class="cp-citem" v-for="c in jobStage.courses" :key="c.id" @click="showCourse(c)"><img :src="asset(c.cover)" alt=""><span><b>{{c.title}}</b><small>{{courseHours(c)}} 学时 · 课程导读</small></span><ArrowRight :size="20"/></button></div>
+       <div class="cp2-col-course">
+        <b class="cp2-ct">进入关联课程</b>
+        <div class="cp2-cgrid"><button class="cp2-citem" v-for="c in stageCourseList" :key="c.id" @click="showCourse(c)"><img :src="asset(c.cover)" alt=""><span class="cp2-cinfo"><b>{{c.title}}</b><small>{{courseHours(c)}} 学时 · 课程导读</small></span><ArrowRight :size="20" class="arr"/></button></div>
        </div>
       </div>
      </div>
@@ -315,36 +331,33 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
   </div>
  </section>
 
- <!-- M07 虚拟仿真实训 -->
- <section id="s5" class="v4-sec vb-sec">
-  <i class="vb-bgpic" :style="{backgroundImage:'url('+asset('@design/lab-deep-bg.jpg')+')'}"></i>
-  <div class="vb-mask"></div>
-  <div class="sec-inner vb-inner">
+ <!-- M07 虚拟仿真实训基地（左右结构） -->
+ <section id="s5" class="v4-sec vb2-sec">
+  <i class="vb2-bgpic" :style="{backgroundImage:'url('+asset('@design/lab-bg-clean.png')+')'}"></i>
+  <div class="vb2-mask"></div>
+  <div class="sec-inner vb2-inner">
    <div class="sec-head">
-    <div class="sec-mark"><img class="sec-bi" :src="asset('@design/brand-icon-light.svg')" alt=""><div class="sec-en light">VIRTUAL SIMULATION</div><h2 class="light">虚拟仿真实训基地</h2></div>
+    <div class="sec-mark"><img class="sec-bi" :src="asset('@design/brand-icon-light.svg')" alt=""><div class="sec-en light">CLUSTER OVERVIEW</div><h2 class="light">虚拟仿真实训基地</h2></div>
     <a class="sec-more dark" :href="sim" target="_blank">查看更多<ChevronRight :size="16"/></a>
    </div>
-   <div class="vb-body">
-    <div class="vb-banner" :style="{backgroundImage:'url('+asset('@design/lab-banner.jpg')+')'}">
-     <div class="vb-btext"><h3><a :href="baseReport" target="_blank">现代航运虚拟仿真实训基地<ChevronRight :size="20"/></a></h3><p>入选国家级职业教育示范性虚拟仿真实训基地培育项目。<br>校方建设规划涵盖航海、轮机、船舶电子电气、港口与航运、国际邮轮乘务五个中心。</p></div>
-     <div class="vb-bstats"><div><strong>2</strong><span>建设平台</span></div><div><strong>5</strong><span>规划中心</span></div><div><strong>17</strong><span>核心课程覆盖</span></div></div>
-    </div>
-    <div class="vb-main">
-     <div class="vb-tabs"><button v-for="(item,i) in labs" :key="item.id" :class="{on:labIdx===i}" @click="labIdx=i;labExpand=false">{{item.area + '\n' + item.title}}</button></div>
-     <div class="vb-detail">
-      <img class="vb-art-card" :src="asset('@design/lab-ship-card.webp')" alt="">
-      <div class="vb-art-fade"></div>
-      <div class="vb-dtext">
-       <h3>{{labDetail.area}} · {{labDetail.title}}</h3>
-       <div class="vb-fields">
-        <div class="vb-field"><Calendar :size="24"/><span class="lbl">开展时间：</span><span class="val">大二下学期 ～ 大三上学期（通常持续 2-3 周）</span></div>
-        <div class="vb-field"><Monitor :size="24"/><span class="lbl">依托场地：</span><span class="val">国家级职业教育现代航运虚拟仿真实训基地</span></div>
-        <div class="vb-field vb-core"><ScrollText :size="24"/><span class="lbl">核心内容：</span><div class="vb-core-r"><p :class="{clamp: !labExpand}">{{labCoreText}}</p><button @click="labExpand=!labExpand"><span>{{labExpand?'收起内容':'展开更多'}}</span><ChevronsDown :size="16" :class="{up:labExpand}"/></button></div></div>
-       </div>
-      </div>
-      <a class="vb-play" :href="experimentUrlFor(labDetail)" :target="hasExt(labDetail)?'_blank':undefined" aria-label="进入实训演示"></a>
-      <a class="vb-go" :href="experimentUrlFor(labDetail)" :target="hasExt(labDetail)?'_blank':undefined"><img :src="asset('@design/ai-spark.svg')" alt=""><span>前往探索</span></a>
+   <div class="vb2-body">
+    <div class="vb2-intro" role="button" tabindex="0" @click="open('实训基地详情')" @keyup.enter="open('实训基地详情')" :style="{backgroundImage:'url('+asset('@design/lab-intro-bg.png')+')'}">
+     <div class="vb2-itop">
+      <div class="vb2-ihead"><h3>航海技术专业实训基地</h3><ChevronRight :size="20"/></div>
+      <p class="vb2-ip">{{labIntroText}}</p>
      </div>
+     <div class="vb2-istats"><div><strong>2</strong><span>建设平台</span></div><div><strong>5</strong><span>规划中心</span></div><div><strong>17</strong><span>核心课程覆盖</span></div></div>
+    </div>
+    <div class="vb2-right">
+     <div class="vb2-detail">
+      <div class="vb2-dhead"><img class="vb2-star" :src="asset('@design/lab-star-icon.png')" alt=""><h3>{{labDetail.area}} · {{labDetail.title}}</h3><a class="vb2-go" :href="experimentUrlFor(labDetail)" :target="hasExt(labDetail)?'_blank':undefined"><span>前往探索</span><ChevronRight :size="16"/></a></div>
+      <div class="vb2-fields">
+       <div class="vb2-frow"><Calendar :size="24"/><span class="lbl">开展时间：</span><span class="val">大二下学期 ～ 大三上学期（通常持续 2-3 周）</span></div>
+       <div class="vb2-frow"><Monitor :size="24"/><span class="lbl">依托场地：</span><span class="val">国家级职业教育现代航运虚拟仿真实训基地</span></div>
+       <div class="vb2-core"><ScrollText :size="24"/><span class="lbl">核心内容：</span><div class="vb2-core-r"><p :class="{clamp:!labExpand}">{{labCoreText}}</p><button type="button" @click="labExpand=!labExpand"><span>{{labExpand?'收起内容':'展开更多'}}</span><ChevronsDown :size="16" :class="{up:labExpand}"/></button></div></div>
+      </div>
+     </div>
+     <div class="vb2-tabs"><button v-for="(item,i) in labs" :key="item.id" class="vb2-tab" :class="{on:labIdx===i}" @click="labIdx=i;labExpand=false"><span class="l1">{{item.area}}</span><span class="l2">{{item.title}}</span></button></div>
     </div>
    </div>
   </div>
@@ -476,6 +489,16 @@ onMounted(()=>{syncLab();window.addEventListener('hashchange',syncLab)})
   <div class="pager" v-if="pages>1"><button @click="page--" :disabled="!page">‹</button><button v-for="i in pages" :key="i" @click="page=i-1" :class="{chosen:page===i-1}">{{i}}</button><button @click="page++" :disabled="page===pages-1">›</button></div>
  </div>
  <img v-else-if="mode==='知识图谱大图预览'" :src="asset('@design/kg-main.png')" style="width:100%;display:block" alt="知识图谱大图">
+ <div v-else-if="mode==='实训基地详情'" style="display:flex;flex-direction:column;gap:22px;padding:4px 2px">
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+   <div style="background:#f0f6fc;border-radius:14px;padding:20px;text-align:center"><b style="font:700 32px/1.2 var(--font-ddin);color:#0075fa;display:block">2</b><span style="font:500 15px/1.6 var(--font-aph);color:#375e99">建设平台</span></div>
+   <div style="background:#f0f6fc;border-radius:14px;padding:20px;text-align:center"><b style="font:700 32px/1.2 var(--font-ddin);color:#0075fa;display:block">5</b><span style="font:500 15px/1.6 var(--font-aph);color:#375e99">规划中心</span></div>
+   <div style="background:#f0f6fc;border-radius:14px;padding:20px;text-align:center"><b style="font:700 32px/1.2 var(--font-ddin);color:#0075fa;display:block">17</b><span style="font:500 15px/1.6 var(--font-aph);color:#375e99">核心课程覆盖</span></div>
+  </div>
+  <p style="margin:0;font:400 16px/28px var(--font-aph);color:#375e99">{{labIntroPlain}}</p>
+  <p style="margin:0;font:400 16px/28px var(--font-aph);color:#375e99">基地围绕航海技术、轮机工程技术、船舶电子电气技术、国际邮轮乘务管理等专业方向，建设虚拟仿真与实船情境相结合的实训平台，支撑航海训练、轮机训练、船舶电子电气训练与邮轮服务训练四大类虚拟仿真实践项目开展。</p>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;padding-top:4px"><a :href="baseReport" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:24px;background:#0075fa;color:#fff;font:500 15px var(--font-aph);text-decoration:none">查看学校官方建设报道<ArrowUpRight :size="16"/></a></div>
+ </div>
  <div v-else-if="mode==='岗位路径总览'" class="jobsOverview">
   <div v-for="(p,i) in majors" :key="p.name" class="jo-group"><h4>{{p.name}}</h4><div class="jo-grid"><button v-for="j in jobs.filter(j=>j.major===i)" :key="j.title" @click="openJobFromList(j)"><b>{{j.title}}</b><small>{{j.summary}}</small></button></div></div>
  </div>
