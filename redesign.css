@@ -888,3 +888,6 @@ html,body{margin:0;padding:0}
 .hero-enter .hero-hints{animation:heroRiseIn 1.05s cubic-bezier(0.16,1,0.3,1) 0.3s backwards}
 .hero-enter .hero-stats{animation:heroRiseIn 1.05s cubic-bezier(0.16,1,0.3,1) 0.36s backwards}
 .hero-enter .hero-explore{animation:heroRiseIn 1.05s cubic-bezier(0.16,1,0.3,1) 0.26s backwards}
+
+/* 虚拟仿真深海背景保持完整独立，移除顶部与底部衔接渐变过渡带 */
+#s5.vb2-sec:before, #s5.vb2-sec:after{content:none!important;display:none!important}
